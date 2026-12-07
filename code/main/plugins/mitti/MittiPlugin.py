@@ -49,162 +49,204 @@ class MittiPlugin:
         logging.info(json.dumps({"event": "Database truncated."})) if self.verbose_level > 0 else None
 
 
-    def get_verbs_from_sentence(self,sentence):
-        return [token for token in sentence if token.pos_ == "VERB" or token.pos_ == "AUX"]
+    def get_root_verb(self,sentence):
+
+        ## Get root verb from sentence 
+        return next((token for token in sentence if token.dep_ == "ROOT" and token.pos_ in ("VERB", "AUX")), None)
 
 
-    def extract_clause_from_verbs(self, verb):
-        data = []
+    def extract_clause_from_sentence(self, sentence, data):
 
-        ## Here handle the case when verb is linked with conjuction like "and" or "or" 
+        root_verb = self.get_root_verb(sentence)
+        main_verb_clause = self.prepare_clause_for_verb(root_verb)
+        main_verb_clause["parent_clause_id"] = None
+        data.append(main_verb_clause)
+
+        self._extract_clause_from_verb(root_verb, data)
 
 
-        data.append({
-                        "clause_id" : verb.i,
-                        "semantic_clause_type" : "",
-                        "clause_str": " ".join(token.text for token in verb.subtree),
-                        "verb": verb.text,
-                        "spacy_token": verb,
-                        "spacy_token_id" : verb.i,
-                        "spacy_clause_type" :  "",
-                        "parent_clause_id" : None
-                    })
-        
-        return data
 
-    def extract_advcl_clause_from_verbs(self, verb_list):
+    def _extract_clause_from_verb(self, verb, data):
 
-        data = []
-        for verb in verb_list:
+        ## Now check if has any advcl children
+        advcl_child_list = [child for child in verb.children if child.dep_ == "advcl"]
+        if advcl_child_list:
             
-            advcl_child_list = [child for child in verb.children if child.dep_ == "advcl"]
-            clause_rel_with_parent = None
-            if advcl_child_list:
-                ## Block for main clause 
-                advcl_child = advcl_child_list[0]
-                clause = " ".join(token.text for token in verb.subtree
-                                  if token not in advcl_child.subtree)
-            else:
+            for advcl_verb in advcl_child_list:
+                advcl_clause = self.prepare_clause_for_verb(advcl_verb)
+                advcl_clause["parent_clause_id"] = verb.i
+                advcl_clause["spacy_clause_type"] = "advcl"
 
-                ## Block for sub-ordinate clause
-                clause = " ".join(token.text for token in verb.subtree)
+                ## Find its mark from verb 
+                advcl_clause["marker"] = next((child for child in advcl_verb.children if child.dep_ == "mark"), None)
 
-                ## If it is sub ordinate clause then find its SCONJ
-                sconj_child = next((child for child in verb.children if child.dep_ == "mark" and child.pos_ == "SCONJ"), None)
-                if sconj_child is not None:
-                    clause_rel_with_parent = f"{sconj_child.text}"
+                data.append(advcl_clause)
+                self._extract_clause_from_verb(advcl_verb, data)
 
 
-            ## below type should be reason if clause contains because, trigger if clause contains "if" or "when"
-            semantic_rel_with_parent = ""
-            if clause_rel_with_parent:
-                if clause_rel_with_parent.casefold() in ("because", "since"):
-                    semantic_rel_with_parent = "reason"
-                elif clause_rel_with_parent.casefold() in ("if", "when", "unless"):
-                    semantic_rel_with_parent = "condition"
+        ## Now check if has any xcomp children
+        xcomp_child_list = [child for child in verb.children if child.dep_ == "xcomp"]
+        if xcomp_child_list:
+            for xcomp_verb in xcomp_child_list:
+                xcomp_clause = self.prepare_clause_for_verb(xcomp_verb)
+                xcomp_clause["parent_clause_id"] = verb.i
+                xcomp_clause["spacy_clause_type"] = "xcomp"
 
-                elif clause_rel_with_parent.casefold() in ("although", "though", "even though"):
-                    semantic_rel_with_parent = "concession"
+                xcomp_clause["marker"] = next((child for child in xcomp_verb.children if child.dep_ == "mark"), None)
 
-                elif clause_rel_with_parent.casefold() == "while":
-                    semantic_rel_with_parent = "contrast"
+                data.append(xcomp_clause)
+                self._extract_clause_from_verb(xcomp_verb, data)
 
-            data.append({
-                "clause_id" : verb.i,
-                "semantic_rel_with_parent" : semantic_rel_with_parent,
-                "clause_str": clause,
-                "clause_verb": verb.text,
-                "spacy_token": verb,
-                "spacy_token_id" : verb.i,
-                "spacy_clause_type" :  "advcl",
-                "spacy_rel_with_parent" : clause_rel_with_parent if clause_rel_with_parent else None,
-                "parent_clause_id" : verb.head.i if verb.dep_ == "advcl" else None,
+
+        ## Now check if has any ccomp children
+        ccomp_child_list = [child for child in verb.children if child.dep_ == "ccomp"]
+        if ccomp_child_list:
+            for ccomp_verb in ccomp_child_list:
+                ccomp_clause = self.prepare_clause_for_verb(ccomp_verb)
+                ccomp_clause["parent_clause_id"] = verb.i
+                ccomp_clause["spacy_clause_type"] = "ccomp"
+
+                ccomp_clause["marker"] = next((child for child in ccomp_verb.children if child.dep_ == "mark"), None)
+
+                data.append(ccomp_clause)
+                self._extract_clause_from_verb(ccomp_verb, data)
+
+
+        ## Now check has any conj children
+        conj_child_list = [child for child in verb.children if child.dep_ == "conj"]
+        if conj_child_list:
+            for conj_verb in conj_child_list:
+                conj_clause = self.prepare_clause_for_verb(conj_verb)
+                conj_clause["parent_clause_id"] = verb.i
+                conj_clause["spacy_clause_type"] = "conj"
+                conj_clause["cc"] = next((child for child in verb.children if child.dep_ == "cc"), None)
+                ## With verb find its cc relationship 
+                
+
+                data.append(conj_clause)
+                self._extract_clause_from_verb(conj_verb, data)
+
+
+    def prepare_clause_for_verb(self, verb):
+
+        ## create a clause from this verb excluding advcl, xcomp, ccomp, and conj subtrees
+        excluded_tokens = {
+            token
+            for child in verb.children
+            if child.dep_ in ("advcl", "xcomp", "ccomp", "conj", "cc")
+            for token in child.subtree
+        }
+        clause = " ".join(
+            token.text for token in verb.subtree if token not in excluded_tokens
+        )
+
+        return {
+            "clause_id": verb.i,
+            "semantic_clause_type": "",
+            "clause_str": clause,
+            "verb": verb.text,
+            "spacy_token": verb,
+            "spacy_token_id": verb.i,
+            "spacy_clause_type": "",
+            "parent_clause_id": None
+        }
+
+    def prepare_doer_for_verb(self, verb):
+
+        doer_data = []
+
+        ## get child which has nsubj 
+        doer = next((child for child in verb.children if child.dep_ == "nsubj"), None)
+
+        if doer:
+            main_doer = {
+                "doer": doer,
+                "type": "main",
+                "cc": None,
+            }
+
+            doer_data.append(main_doer)
+
+
+        ## If doer is none then check if verb is sub ordinate i.e conj or xcomp then inherit the doer from the parent verb
+        if doer is None and verb.dep_ in ("conj", "xcomp"):
+            parent_verb = verb.head
+            doer = next(
+                (child for child in parent_verb.children if child.dep_ == "nsubj"),
+                None,
+            )
+            if doer is not None:
+                doer_data.append({
+                    "doer": doer,
+                    "type": "main",
+                    "cc": None,
+                })
+
+
+        ## find if any other doer linked with this doer with cc AND OR BUT and append their doer, cc into doer_data
+        if doer is not None:
+            for child in doer.children:
+                if child.dep_ == "conj":
+                    cc = next(
+                        (
+                            cc
+                            for cc in child.children
+                            if cc.dep_ == "cc" and cc.text.lower() in ("and", "or", "but")
+                        ),
+                        None,
+                    )
+                    if cc is not None:
+                        doer_data.append({
+                            "doer": child,
+                            "type": "conj",
+                            "cc": cc,
+                        })
+
+        return doer_data
+
+    
+
+    def prepare_receiver_for_verb(self, verb):
+        receiver = next((child for child in verb.children if child.dep_ in ("dobj", "obj", "dative", "iobj")), None)
+
+        receiver_data = []
+        if receiver is not None:
+            receiver_data.append({
+                "receiver": receiver,
+                "type": "main",
+                "cc": None,
             })
 
-        return data
+            for child in receiver.children:
+                if child.dep_ == "conj":
+                    cc = next(
+                        (
+                            cc
+                            for cc in child.children
+                            if cc.dep_ == "cc" and cc.text.lower() in ("and", "or", "but")
+                        ),
+                        None,
+                    )
+                    if cc is not None:
+                        receiver_data.append({
+                            "receiver": child,
+                            "type": "conj",
+                            "cc": cc,
+                        })
 
-    ## extract xcomp clause from verbs
-    def extract_xcomp_clause_from_verbs(self, verb_list):
+        return receiver_data
 
-        data = []
-        for verb in verb_list:
-
-            xcomp_child_list = [child for child in verb.children if child.dep_ == "xcomp"]
-            if xcomp_child_list:
-                xcomp_child = xcomp_child_list[0]
-                clause = " ".join(token.text for token in verb.subtree
-                              if token not in xcomp_child.subtree)
-            else:
-                clause = " ".join(token.text for token in verb.subtree)
-            
-
-
-            data.append({
-                "clause_id" : verb.i,
-                "semantic_rel_with_parent" : "",
-                "clause_str": clause,
-                "clause_verb": verb.text,
-                "spacy_token": verb,
-                "spacy_token_id" : verb.i,
-                "spacy_clause_type" :  "xcomp",
-                "spacy_rel_with_parent" : "",
-                "parent_clause_id" : verb.head.i if verb.dep_ == "xcomp" else None,
-            })
-
-        return data
-
-    ## extract ccomp clause from verbs
-    def extract_ccomp_clause_from_verbs(self, verb_list):
-
-        data = []
-        for verb in verb_list:
-
-            ccomp_child_list = [child for child in verb.children if child.dep_ == "ccomp"]
-            if ccomp_child_list:
-                ccomp_child = ccomp_child_list[0]
-                clause = " ".join(token.text for token in verb.subtree
-                                  if token not in ccomp_child.subtree)
-            else:
-                clause = " ".join(token.text for token in verb.subtree)
-
-            data.append({
-                "clause_id" : verb.i,
-                "semantic_rel_with_parent" : "",
-                "clause_str": clause,
-                "clause_verb": verb.text,
-                "spacy_token": verb,
-                "spacy_token_id" : verb.i,
-                "spacy_clause_type" :  "ccomp",
-                "spacy_rel_with_parent" : "",
-                "parent_clause_id" : verb.head.i if verb.dep_ == "ccomp" else None,
-            })
-
-        return data
+    # def prepare_temporal_for_verb(self, verb):
+    #     pass
 
     def extract_entity_from_clauses(self, data):
 
-        for item in data:
-            spacy_token = item["spacy_token"]
-            action_doer_parser = ActionDoerParser()
-            action_doer_parser.set_verbosity(self.verbose_level - 1)
-            doer_list = action_doer_parser.get_action_doer(spacy_token)
-
-            doer_data = [doer.to_dict() for doer in doer_list] if doer_list else []
-
-            action_receiver_parser = ActionReceiverParser()
-            action_receiver_parser.set_verbosity(self.verbose_level - 1)
-            receiver = action_receiver_parser.get_action_receiver(spacy_token)
-
-            receiver_data = [receiver.to_dict() for receiver in receiver] if receiver else []
-
-            action_temporal_parser = ActionTemporalParser()
-            action_temporal_parser.set_verbosity(self.verbose_level - 1)
-            temporal = action_temporal_parser.get_action_time(spacy_token)
-
-
-            item["verb_doer"] = doer_data
-            item["verb_receiver"] = receiver_data
-            item["verb_temporal"] = temporal.to_dict() if temporal else None
+        for clause in data:
+            spacy_token = clause["spacy_token"]
+            doer_data = self.prepare_doer_for_verb(spacy_token)
+            receiver_data = self.prepare_receiver_for_verb(spacy_token)
+            clause["verb_doer"] = doer_data
+            clause["verb_receiver"] = receiver_data
 
         return data
 
@@ -212,44 +254,10 @@ class MittiPlugin:
     def index(self, spacy_doc):
 
         for i, sentence in enumerate(spacy_doc.sents):
-            verb_list = self.get_verbs_from_sentence(sentence)
-
-            ## Now check which is main verb out of the above and check whether it has any advcl children
-            main_verb = next((verb for verb in verb_list if verb.dep_ == "ROOT"), None)
-
-            ## Now check if main verb has any child with advcl or xcomp or ccomp child then call relevant method
-            if main_verb is not None:
-
-                which_sentence = None
-                # If any child of main verb has advcl dep_ 
-                for child in main_verb.children:
-                    if child.dep_ == "advcl":
-                        which_sentence = "advcl"
-
-                    if child.dep_ == "xcomp":
-                        which_sentence = "xcomp"
-
-                    if child.dep_ == "ccomp":
-                        which_sentence = "ccomp"
-
-
-                if which_sentence == "advcl":
-                    data_with_clauses = self.extract_advcl_clause_from_verbs(verb_list)
-                    data_with_unit_entities = self.extract_entity_from_clauses(data_with_clauses)
-                    self.kb.append(data_with_unit_entities)
-                elif which_sentence == "xcomp":
-                    data_with_clauses = self.extract_xcomp_clause_from_verbs(verb_list)
-                    data_with_unit_entities = self.extract_entity_from_clauses(data_with_clauses)
-                    self.kb.append(data_with_unit_entities)
-                elif which_sentence == "ccomp":
-                    data_with_clauses = self.extract_ccomp_clause_from_verbs(verb_list)
-                    data_with_unit_entities = self.extract_entity_from_clauses(data_with_clauses)
-                    self.kb.append(data_with_unit_entities)
-
-                else:
-                    data_with_clauses = self.extract_clause_from_verbs(main_verb)
-                    data_with_unit_entities = self.extract_entity_from_clauses(data_with_clauses)
-                    self.kb.append(data_with_unit_entities)
+            data = []
+            self.extract_clause_from_sentence(sentence, data)
+            self.extract_entity_from_clauses(data)
+            self.kb.append(data)
 
                         
         print(json.dumps(self.kb, default=str))
