@@ -28,13 +28,26 @@ class ActionDoerParser():
 
     def get_action_doer(self, token_verb: Action):
 
+        action_doer_list = []
         for token in token_verb.children:
 
             if token.dep_.casefold() == "nsubj".casefold():
+
+                ## Check if token has an child with cc dep_ 
+                secondary_doer_token = next((child for child in token.children if child.dep_.casefold() == "conj".casefold()), None)
+                cc_token = next((child for child in token.children if child.dep_.casefold() == "cc".casefold()), None)
+                if secondary_doer_token is not None:
+                    action_doer = ActionDoer()
+                    action_doer.set_spacy_token(secondary_doer_token)
+                    action_doer.set_primary_doer_id(token.i)
+                    action_doer.set_link_to_primary_by(cc_token.text if cc_token is not None else None)
+                    action_doer_list.append(action_doer)
+
                 action_doer = ActionDoer()
                 logging.info(json.dumps({"event": f"Extract", "token": f"{token.text}", "type" : "action_doer"})) if self.verbose_level > 0 else None
                 action_doer.set_spacy_token(token)
-                return action_doer
+                action_doer_list.append(action_doer)
+                return action_doer_list
 
         logging.warning(json.dumps({"event": f"Extract", "type" : "action_doer", "_message": "No action doer found"})) if self.verbose_level > 0 else None
         return None

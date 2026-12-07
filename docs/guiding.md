@@ -8,11 +8,12 @@
    1. Understand the meanings of `relations` 🟢
    2. Understand the meaning of `pos` 🟢
    3. This will help to understand how scapy create the graph tree from a sentence. 🟢
-4. Document has sentences and sentences has clauses
-   1. A sentence can have one or more clauses.
-   2. A clause contains a subject and a predicate.
-   3. A clause can be independent or dependent.
-5. Create a data which contains list of clauses and their dependency. 
+4. Understand Document Hierarchy 
+   1. Document has sentences
+   2. A sentence can have one or more clauses.
+   3. A clause contains a subject and a predicate.
+   4. A clause can be independent or dependent.
+5. Create a kb which contains list of clauses and their dependency. 
    1. A clause can have following things 🟢
       1. Action 🟢
          1. Main verbs are the actions 

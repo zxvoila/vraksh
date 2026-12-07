@@ -37,7 +37,7 @@ class MittiPlugin:
     def __init__(self):
         self.verbose_level = 0
         self.type = "processor"
-        self.data = []
+        self.kb = []
 
 
     def set_verbosity(self, level = 0):
@@ -50,14 +50,18 @@ class MittiPlugin:
 
 
     def get_verbs_from_sentence(self,sentence):
-
         return [token for token in sentence if token.pos_ == "VERB" or token.pos_ == "AUX"]
+
 
     def extract_clause_from_verbs(self, verb):
         data = []
+
+        ## Here handle the case when verb is linked with conjuction like "and" or "or" 
+
+
         data.append({
                         "clause_id" : verb.i,
-                        "clause_type" : "",
+                        "semantic_clause_type" : "",
                         "clause_str": " ".join(token.text for token in verb.subtree),
                         "verb": verb.text,
                         "spacy_token": verb,
@@ -74,31 +78,46 @@ class MittiPlugin:
         for verb in verb_list:
             
             advcl_child_list = [child for child in verb.children if child.dep_ == "advcl"]
+            clause_rel_with_parent = None
             if advcl_child_list:
+                ## Block for main clause 
                 advcl_child = advcl_child_list[0]
                 clause = " ".join(token.text for token in verb.subtree
                                   if token not in advcl_child.subtree)
             else:
+
+                ## Block for sub-ordinate clause
                 clause = " ".join(token.text for token in verb.subtree)
+
+                ## If it is sub ordinate clause then find its SCONJ
+                sconj_child = next((child for child in verb.children if child.dep_ == "mark" and child.pos_ == "SCONJ"), None)
+                if sconj_child is not None:
+                    clause_rel_with_parent = f"{sconj_child.text}"
 
 
             ## below type should be reason if clause contains because, trigger if clause contains "if" or "when"
-            clause_lower = clause.lower()
-            if "because" in clause_lower:
-                clause_type = "reason"
-            elif "if" in clause_lower or "when" in clause_lower or "whenever" in clause_lower or "when ever" in clause_lower:
-                clause_type = "trigger"
-            else:
-                clause_type = ""
+            semantic_rel_with_parent = ""
+            if clause_rel_with_parent:
+                if clause_rel_with_parent.casefold() in ("because", "since"):
+                    semantic_rel_with_parent = "reason"
+                elif clause_rel_with_parent.casefold() in ("if", "when", "unless"):
+                    semantic_rel_with_parent = "condition"
+
+                elif clause_rel_with_parent.casefold() in ("although", "though", "even though"):
+                    semantic_rel_with_parent = "concession"
+
+                elif clause_rel_with_parent.casefold() == "while":
+                    semantic_rel_with_parent = "contrast"
 
             data.append({
                 "clause_id" : verb.i,
-                "clause_type" : clause_type,
+                "semantic_rel_with_parent" : semantic_rel_with_parent,
                 "clause_str": clause,
-                "verb": verb.text,
+                "clause_verb": verb.text,
                 "spacy_token": verb,
                 "spacy_token_id" : verb.i,
                 "spacy_clause_type" :  "advcl",
+                "spacy_rel_with_parent" : clause_rel_with_parent if clause_rel_with_parent else None,
                 "parent_clause_id" : verb.head.i if verb.dep_ == "advcl" else None,
             })
 
@@ -122,12 +141,13 @@ class MittiPlugin:
 
             data.append({
                 "clause_id" : verb.i,
-                "clause_type" : "",
+                "semantic_rel_with_parent" : "",
                 "clause_str": clause,
-                "verb": verb.text,
+                "clause_verb": verb.text,
                 "spacy_token": verb,
                 "spacy_token_id" : verb.i,
                 "spacy_clause_type" :  "xcomp",
+                "spacy_rel_with_parent" : "",
                 "parent_clause_id" : verb.head.i if verb.dep_ == "xcomp" else None,
             })
 
@@ -149,12 +169,13 @@ class MittiPlugin:
 
             data.append({
                 "clause_id" : verb.i,
-                "clause_type" : "",
+                "semantic_rel_with_parent" : "",
                 "clause_str": clause,
-                "verb": verb.text,
+                "clause_verb": verb.text,
                 "spacy_token": verb,
                 "spacy_token_id" : verb.i,
                 "spacy_clause_type" :  "ccomp",
+                "spacy_rel_with_parent" : "",
                 "parent_clause_id" : verb.head.i if verb.dep_ == "ccomp" else None,
             })
 
@@ -166,19 +187,24 @@ class MittiPlugin:
             spacy_token = item["spacy_token"]
             action_doer_parser = ActionDoerParser()
             action_doer_parser.set_verbosity(self.verbose_level - 1)
-            doer = action_doer_parser.get_action_doer(spacy_token)
+            doer_list = action_doer_parser.get_action_doer(spacy_token)
+
+            doer_data = [doer.to_dict() for doer in doer_list] if doer_list else []
 
             action_receiver_parser = ActionReceiverParser()
             action_receiver_parser.set_verbosity(self.verbose_level - 1)
             receiver = action_receiver_parser.get_action_receiver(spacy_token)
 
+            receiver_data = [receiver.to_dict() for receiver in receiver] if receiver else []
+
             action_temporal_parser = ActionTemporalParser()
             action_temporal_parser.set_verbosity(self.verbose_level - 1)
             temporal = action_temporal_parser.get_action_time(spacy_token)
-            
-            item["doer"] = doer.to_dict() if doer else None
-            item["receiver"] = receiver.to_dict() if receiver else None
-            item["temporal"] = temporal.to_dict() if temporal else None
+
+
+            item["verb_doer"] = doer_data
+            item["verb_receiver"] = receiver_data
+            item["verb_temporal"] = temporal.to_dict() if temporal else None
 
         return data
 
@@ -210,23 +236,23 @@ class MittiPlugin:
                 if which_sentence == "advcl":
                     data_with_clauses = self.extract_advcl_clause_from_verbs(verb_list)
                     data_with_unit_entities = self.extract_entity_from_clauses(data_with_clauses)
-                    self.data.append(data_with_unit_entities)
+                    self.kb.append(data_with_unit_entities)
                 elif which_sentence == "xcomp":
                     data_with_clauses = self.extract_xcomp_clause_from_verbs(verb_list)
                     data_with_unit_entities = self.extract_entity_from_clauses(data_with_clauses)
-                    self.data.append(data_with_unit_entities)
+                    self.kb.append(data_with_unit_entities)
                 elif which_sentence == "ccomp":
                     data_with_clauses = self.extract_ccomp_clause_from_verbs(verb_list)
                     data_with_unit_entities = self.extract_entity_from_clauses(data_with_clauses)
-                    self.data.append(data_with_unit_entities)
+                    self.kb.append(data_with_unit_entities)
 
                 else:
                     data_with_clauses = self.extract_clause_from_verbs(main_verb)
                     data_with_unit_entities = self.extract_entity_from_clauses(data_with_clauses)
-                    self.data.append(data_with_unit_entities)
+                    self.kb.append(data_with_unit_entities)
 
                         
-        print(json.dumps(self.data, default=str))
+        print(json.dumps(self.kb, default=str))
 
 
     
@@ -235,7 +261,7 @@ class MittiPlugin:
         
         logging.info(json.dumps({"event": "Searching", "search" : "doer" ,  "action_spacy_token_id": action.i, "action": action.text})) if self.verbose_level > 0 else None
 
-        for sentence in self.data:
+        for sentence in self.kb:
             for clause in sentence:
                 if clause["spacy_token_id"] == action.i:
 
@@ -252,7 +278,7 @@ class MittiPlugin:
                             parent_clause_id = clause["parent_clause_id"]
 
                             ## find clause in self.data which has parent_clause_id = parent_clause_id
-                            parent_clause = next((c for c in self.data if c["clause_id"] == parent_clause_id), None)
+                            parent_clause = next((c for c in self.kb if c["clause_id"] == parent_clause_id), None)
                             if parent_clause is not None:
                                 return parent_clause["doer"]["spacy_token_id"]
 

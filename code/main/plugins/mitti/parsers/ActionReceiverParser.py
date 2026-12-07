@@ -28,12 +28,24 @@ class ActionReceiverParser():
         
         for token in token_action.children:
 
+            secondary_receiver_token = next((child for child in token.children if child.dep_.casefold() == "conj".casefold()), None)
+            cc_token = next((child for child in token.children if child.dep_.casefold() == "cc".casefold()), None)
+            
             ## Now check if this action has any direct object which is non living
             if (token.dep_.casefold() == "dobj"):
+                action_receiver_list = []
+                if secondary_receiver_token is not None:
+                    secondary_receiver = ActionReceiver()
+                    secondary_receiver.set_spacy_token(secondary_receiver_token)
+                    secondary_receiver.set_primary_receiver_id(token.i)
+                    secondary_receiver.set_link_to_primary_by(cc_token.text if cc_token is not None else None)
+                    action_receiver_list.append(secondary_receiver)
+
                 action_receiver = ActionReceiver()
                 logging.info(json.dumps({"event": f"Extract", "token": f"{token.text}", "type" : "action_receiver"})) if self.verbose_level > 0 else None
                 action_receiver.set_spacy_token(token)
-                return action_receiver
+                action_receiver_list.append(action_receiver)
+                return action_receiver_list
 
             ## We have to handle the cases when object is not direct object and living object
             if (token.dep_.casefold() == "prep"):
