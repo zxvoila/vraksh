@@ -8,7 +8,8 @@ def test_clause_parsing():
     mitti = MittiPlugin()
     mitti.set_verbosity(0)
     entry = DocumentToSpacyPlugin()
-    story = "amit works in freshworks because he likes it but enjoys the challenges. he wants to become an architect. he said that he will succeed."
+    story = "On a sunny afternoon in the park, a little boy named Ravi lost his favorite red ball. He searched everywhere until he found it stuck in a bush near the old oak tree. With a big smile, Ravi hugged the ball and ran back to his mother, happy to have his friend back."
+    # story = "ram and shyam eats apple at 10:00 AM"
     doc = entry.spacy_doc(story)
     mitti.index(doc)
 

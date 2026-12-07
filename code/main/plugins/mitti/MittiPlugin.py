@@ -183,61 +183,120 @@ class MittiPlugin:
                 })
 
 
-        ## find if any other doer linked with this doer with cc AND OR BUT and append their doer, cc into doer_data
-        if doer is not None:
-            for child in doer.children:
-                if child.dep_ == "conj":
-                    cc = next(
-                        (
-                            cc
-                            for cc in child.children
-                            if cc.dep_ == "cc" and cc.text.lower() in ("and", "or", "but")
-                        ),
-                        None,
-                    )
-                    if cc is not None:
-                        doer_data.append({
-                            "doer": child,
-                            "type": "conj",
-                            "cc": cc,
-                        })
+        ## find if any other doer linked with this doer with AND OR BUT and append their doer, cc into doer_data
+        while doer is not None:
+            doer_child = next(
+                (child for child in doer.children if child.dep_ == "conj"),
+                None,
+            )
+            if doer_child is None:
+                break
+
+            doer_cc = next(
+                (child for child in doer.children if child.dep_ == "cc"),
+                None,
+            )
+
+            if doer_cc is not None and doer_cc.text.lower() in ("and", "or", "but"):
+                doer_data.append({
+                    "doer": doer_child,
+                    "type": "conj",
+                    "cc": doer_cc,
+                })
+
+            doer = doer_child
+                
 
         return doer_data
 
     
 
     def prepare_receiver_for_verb(self, verb):
-        receiver = next((child for child in verb.children if child.dep_ in ("dobj", "obj", "dative", "iobj")), None)
 
         receiver_data = []
+        receiver = next((child for child in verb.children if child.dep_ in ("dobj", "obj", "dative", "iobj")), None)
         if receiver is not None:
             receiver_data.append({
                 "receiver": receiver,
                 "type": "main",
                 "cc": None,
             })
+            
+        while receiver is not None:
+            receiver_child = next(
+                (child for child in receiver.children if child.dep_ == "conj"),
+                None,
+            )
+            if receiver_child is None:
+                break
 
-            for child in receiver.children:
-                if child.dep_ == "conj":
-                    cc = next(
-                        (
-                            cc
-                            for cc in child.children
-                            if cc.dep_ == "cc" and cc.text.lower() in ("and", "or", "but")
-                        ),
-                        None,
-                    )
-                    if cc is not None:
-                        receiver_data.append({
-                            "receiver": child,
-                            "type": "conj",
-                            "cc": cc,
-                        })
+            receiver_cc = next(
+                (child for child in receiver.children if child.dep_ == "cc"),
+                None,
+            )
+            if receiver_cc is not None and receiver_cc.text.lower() in ("and", "or", "but"):
+                receiver_data.append({
+                    "receiver": receiver_child,
+                    "type": "conj",
+                    "cc": receiver_cc,
+                })
+
+            receiver = receiver_child
 
         return receiver_data
 
-    # def prepare_temporal_for_verb(self, verb):
-    #     pass
+    def prepare_temporal_for_verb(self, verb):
+
+        temp_result = []
+        result = ""
+        
+        ## Parse the verb's children to extract day and time information
+        for child in verb.children:
+        
+            if child.dep_.casefold() == "npadvmod":
+                temp_result.append("".join(tok.text_with_ws for tok in child.subtree).strip())
+        
+            if child.dep_.casefold() == "prep" and child.text.casefold() in {"at", "around", "on", "in", "during", "before", "after", "since", "until", "by"}:
+                temp_result.append("".join(tok.text_with_ws for tok in child.subtree).strip())
+        
+        
+        result = " ".join(temp_result)
+        return result
+
+
+    def prepare_location_from_verb(self, verb):
+
+        ## from this verb find any child which is in a prepositional phrase indicating location
+        ## Check also that if it is at on then it is not TIME or DATE 
+        location = next(
+            (
+                child
+                for child in verb.children
+                if child.dep_ == "prep"
+                and child.text.lower() in ("in", "at", "on", "under", "over", "near", "inside", "outside")
+            ),
+            None,
+        )
+        if location is None:
+            return None
+
+        ## excluding if time is interpreted as location
+        if location.text.lower() in ("at", "on") and any(
+            token.ent_type_ in ("TIME", "DATE")
+            for child in location.children
+            if child.dep_ in ("pobj", "obj")
+            for token in child.subtree
+        ):
+            return None
+
+        return next(
+            (" ".join(token.text for token in child.subtree) for child in location.children if child.dep_ in ("pobj", "obj")),
+            None,
+        )
+
+
+
+
 
     def extract_entity_from_clauses(self, data):
 
@@ -245,6 +304,10 @@ class MittiPlugin:
             spacy_token = clause["spacy_token"]
             doer_data = self.prepare_doer_for_verb(spacy_token)
             receiver_data = self.prepare_receiver_for_verb(spacy_token)
+            location = self.prepare_location_from_verb(spacy_token)
+            temporal = self.prepare_temporal_for_verb(spacy_token)
+            clause["verb_temporal"] = temporal
+            clause["verb_location"] = location
             clause["verb_doer"] = doer_data
             clause["verb_receiver"] = receiver_data
 
