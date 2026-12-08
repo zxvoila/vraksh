@@ -1,0 +1,144 @@
+## Mitti entity parser for actions, doers, and receivers
+import os
+from pydoc import doc 
+import spacy
+from pathlib import Path
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+import spacy.tokens
+from sympy import true
+from spacy import displacy
+import logging
+import json 
+import networkx as nx
+import uuid
+
+from .Verb import Verb
+from .VerbDoer import VerbDoer
+from .VerbReceiver import VerbReceiver
+
+class Clause:
+
+    def __init__(self, clause):
+        self.clause = clause
+
+    @staticmethod
+    def scrap(sentence):
+        data = []
+        Clause._extract_clause_from_sentence(sentence, data)
+        return data
+    
+    def get_verb_from_clause(self):
+        return self.clause["spacy_token"]
+
+    def get_verb(self):
+        return Verb(Verb.scrap(self.clause))
+
+    def is_main_clause(self):
+        return self.clause["parent_clause_id"] is None
+
+
+    @staticmethod
+    def _extract_clause_from_sentence(sentence, data):
+
+        root_verb = Clause._get_root_verb(sentence)
+        main_verb_clause = Clause.prepare_clause_for_verb(root_verb)
+        main_verb_clause["parent_clause_id"] = None
+        data.append(Clause(main_verb_clause))
+
+        Clause._extract_clause_from_verb(root_verb, data)
+
+    @staticmethod
+    def _get_root_verb(sentence):
+
+        ## Get root verb from sentence 
+        return next((token for token in sentence if token.dep_ == "ROOT" and token.pos_ in ("VERB", "AUX")), None)
+
+    @staticmethod
+    def _extract_clause_from_verb(verb, data):
+
+        ## Now check if has any advcl children
+        advcl_child_list = [child for child in verb.children if child.dep_ == "advcl"]
+        if advcl_child_list:
+            
+            for advcl_verb in advcl_child_list:
+                advcl_clause = Clause.prepare_clause_for_verb(advcl_verb)
+                advcl_clause["parent_clause_id"] = verb.i
+                advcl_clause["spacy_clause_type"] = "advcl"
+
+                ## Find its mark from verb 
+                advcl_clause["marker"] = next((child for child in advcl_verb.children if child.dep_ == "mark"), None)
+
+                data.append(Clause(advcl_clause))
+                Clause._extract_clause_from_verb(advcl_verb, data)
+
+
+        ## Now check if has any xcomp children
+        xcomp_child_list = [child for child in verb.children if child.dep_ == "xcomp"]
+        if xcomp_child_list:
+            for xcomp_verb in xcomp_child_list:
+                xcomp_clause = Clause.prepare_clause_for_verb(xcomp_verb)
+                xcomp_clause["parent_clause_id"] = verb.i
+                xcomp_clause["spacy_clause_type"] = "xcomp"
+
+                xcomp_clause["marker"] = next((child for child in xcomp_verb.children if child.dep_ == "mark"), None)
+
+                data.append(Clause(xcomp_clause))
+                Clause._extract_clause_from_verb(xcomp_verb, data)
+
+
+        ## Now check if has any ccomp children
+        ccomp_child_list = [child for child in verb.children if child.dep_ == "ccomp"]
+        if ccomp_child_list:
+            for ccomp_verb in ccomp_child_list:
+                ccomp_clause = Clause.prepare_clause_for_verb(ccomp_verb)
+                ccomp_clause["parent_clause_id"] = verb.i
+                ccomp_clause["spacy_clause_type"] = "ccomp"
+
+                ccomp_clause["marker"] = next((child for child in ccomp_verb.children if child.dep_ == "mark"), None)
+
+                data.append(Clause(ccomp_clause))
+                Clause._extract_clause_from_verb(ccomp_verb, data)
+
+
+        ## Now check has any conj children
+        conj_child_list = [child for child in verb.children if child.dep_ == "conj"]
+        if conj_child_list:
+            for conj_verb in conj_child_list:
+                conj_clause = Clause.prepare_clause_for_verb(conj_verb)
+                conj_clause["parent_clause_id"] = verb.i
+                conj_clause["spacy_clause_type"] = "conj"
+                conj_clause["cc"] = next((child for child in verb.children if child.dep_ == "cc"), None)
+                ## With verb find its cc relationship 
+                
+
+                data.append(Clause(conj_clause))
+                Clause._extract_clause_from_verb(conj_verb, data)
+
+    @staticmethod
+    def prepare_clause_for_verb(verb):
+
+        ## create a clause from this verb excluding advcl, xcomp, ccomp, and conj subtrees
+        excluded_tokens = {
+            token
+            for child in verb.children
+            if child.dep_ in ("advcl", "xcomp", "ccomp", "conj", "cc")
+            for token in child.subtree
+        }
+        clause = " ".join(
+            token.text for token in verb.subtree if token not in excluded_tokens
+        )
+
+        return {
+            "clause_id": verb.i,
+            "semantic_clause_type": "",
+            "clause_str": clause,
+            "verb": verb.text,
+            "spacy_token": verb,
+            "spacy_token_id": verb.i,
+            "spacy_clause_type": "",
+            "parent_clause_id": None
+        }
+    
+
+    
+    
