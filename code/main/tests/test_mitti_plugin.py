@@ -12,6 +12,14 @@ def test_clause_parsing():
     doc = entry.spacy_doc(story)
     mitti.index(doc)
 
+def test_clause_parsing_1():
+    mitti = MittiPlugin()
+    mitti.set_verbosity(0)
+    entry = DocumentToSpacyPlugin()
+    story = "Ravi hugged the ball and ran back to his mother, happy to have his friend back."
+    doc = entry.spacy_doc(story)
+    mitti.index(doc)
+
 def test_clause_parsing_2():
     mitti = MittiPlugin()
     mitti.set_verbosity(0)

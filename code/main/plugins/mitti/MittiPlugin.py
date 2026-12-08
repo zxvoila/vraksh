@@ -252,6 +252,26 @@ class MittiPlugin:
 
         return receiver_data
 
+
+    def prepare_amod_for_noun(self, noun):
+
+        ## Check if the noun has any direct adjectival modifiers
+        return [
+            child
+            for child in noun.children
+            if child.dep_ == "amod" and child.head == noun
+        ]
+
+    def prepare_advmod_for_verb(self, verb):
+
+        ## Check if the verb has any direct adverbial modifiers
+        return [
+            child
+            for child in verb.children
+            if child.dep_ == "advmod" and child.head == verb
+        ]
+
+    
     def prepare_temporal_for_verb(self, verb):
 
         ## Find all preposition tokens which are part of this main_verb_preposition subtree
@@ -278,65 +298,47 @@ class MittiPlugin:
             
                 temporal_token_list.append(prep_token)
 
-        temporal_data = []
-        for temporal_token in temporal_token_list:
-            temporal_str = " ".join(token.text for token in temporal_token.subtree)
-            for non_temporal_token in non_temporal_token_list:
-                non_temporal_str = " ".join(token.text for token in non_temporal_token.subtree)
-                temporal_str = temporal_str.replace(non_temporal_str, "").strip()
-            if temporal_str:
-                temporal_data.append(temporal_str)
-
-        ## If one string in temporal_data is substring then do not join it
-        temporal_data = [
-            temporal_str
-            for temporal_str in temporal_data
-            if not any(
-                temporal_str != other_str and temporal_str in other_str
-                for other_str in temporal_data
-            )
-        ]
-
-        return " ".join(temporal_data) if temporal_data else None
+        return self._prepare_exclusive_clause(temporal_token_list, non_temporal_token_list)
         
     
-
-
-    def prepare_location_from_verb(self, verb):
-        return self._prepare_location_from_token(verb)
-    
-    def prepare_location_from_noun(self, noun):
-        return self._prepare_location_from_token(noun)
-
-    
-    def _prepare_location_from_token(self, verb_or_noun):
+    def prepare_location_for_token(self, token):
 
         ## Find all preposition tokens which are part of this main_verb_preposition subtree
-        all_prep_tokens = self._find_all_prep_tokens(verb_or_noun)
-
+        all_prep_tokens = self._find_all_prep_tokens(token)
+        
         ## Now traverse all prep tokens and check if their pobj is time or location 
         location_token_list = []
         non_location_token_list = []
         for prep_token in all_prep_tokens:
+
+            ## I am excluding token like with, by because they usually do not manage location
+            if prep_token.text.lower() in ["with", "by"]:
+                non_location_token_list.append(prep_token)
+                continue
+        
             pobj = next((child for child in prep_token.children if child.dep_ == "pobj"), None)
             if pobj is None:
                 continue
-
+        
             ## Check if pobj is related to time     
             if pobj.ent_type_ in ("TIME", "DATE") or pobj.text.lower() in LIST_TIME_NOUN:
                 non_location_token_list.append(prep_token)
                 continue
-
+        
             else:
                 location_token_list.append(prep_token)
-            
+
+        return self._prepare_exclusive_clause(location_token_list, non_location_token_list)
+
+
+    def _prepare_exclusive_clause(self, inclusive_token_list, excluding_token_list):            
 
         ## Now for each location token, create a string and remove substr which are generated from non location tokens
         location_str_list = []
 
-        for location_token in location_token_list:
+        for location_token in inclusive_token_list:
             location_str = " ".join(token.text for token in location_token.subtree)
-            for non_location_token in non_location_token_list:
+            for non_location_token in excluding_token_list:
                 non_location_str = " ".join(token.text for token in non_location_token.subtree)
                 location_str = location_str.replace(non_location_str, "").strip()
             if location_str:
@@ -369,7 +371,14 @@ class MittiPlugin:
             if child.dep_ == "prep":
                 direct_prep_list.append(child)
 
-        
+        ## Check if any child of this token is amod or advmod then also take them into the grandchild list
+        for child in token.children:
+            if child.dep_ in ("amod", "advmod"):
+                for grandchild in child.children:
+                    if grandchild.dep_ == "prep":
+                        direct_prep_list.append(grandchild)
+
+
         ## Check if all tokens of this subtree are ADP then it is preposition token
         for token in direct_prep_list:
             for t in token.subtree:
@@ -398,14 +407,18 @@ class MittiPlugin:
             doer_data = self.prepare_doer_for_verb(spacy_token)
 
             for doer in doer_data:
-                doer["location"] = self.prepare_location_from_noun(doer["doer"])
+                doer["location"] = self.prepare_location_for_token(doer["doer"])
+                doer["adjective"] = self.prepare_amod_for_noun(doer["doer"])
 
             receiver_data = self.prepare_receiver_for_verb(spacy_token)
             for receiver in receiver_data:
-                receiver["location"] = self.prepare_location_from_noun(receiver["receiver"])
+                receiver["location"] = self.prepare_location_for_token(receiver["receiver"])
+                receiver["adjective"] = self.prepare_amod_for_noun(receiver["receiver"])
 
-            verb_location = self.prepare_location_from_verb(spacy_token)
+            verb_location = self.prepare_location_for_token(spacy_token)
             temporal = self.prepare_temporal_for_verb(spacy_token)
+            verb_advmod = self.prepare_advmod_for_verb(spacy_token)
+            clause["verb_modifier"] = verb_advmod
             clause["verb_temporal"] = temporal
             clause["verb_location"] = verb_location
             clause["verb_doer"] = doer_data
