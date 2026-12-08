@@ -254,42 +254,29 @@ class MittiPlugin:
 
     def prepare_temporal_for_verb(self, verb):
 
-        ## from this verb find any child which is in a prepositional phrase indicating location
-        ## Check also that if it is at on then it is not TIME or DATE 
-        main_verb_preposition_list = 
-            [
-                child
-                for child in verb.children
-                if child.dep_ == "prep"
-                and child.text.lower() in PREPOSITION_LIST_ALL
-           ]
-        if not main_verb_preposition_list:
-            return None
-
-
         ## Find all preposition tokens which are part of this main_verb_preposition subtree
-        all_prep_tokens = []
-        for main_verb_preposition in main_verb_preposition_list:
-            for token in main_verb_preposition.subtree:
-                if token.text.lower() in PREPOSITION_LIST_ALL:
-                    all_prep_tokens.append(token)
-
+        all_prep_tokens = self._find_all_prep_tokens(verb) + self._find_all_npadvmod_tokens(verb)
 
         ## Now traverse all prep tokens and check if their pobj is time or location 
         temporal_token_list = []
         non_temporal_token_list = []
         for prep_token in all_prep_tokens:
-            pobj = next((child for child in prep_token.children if child.dep_ == "pobj"), None)
-            if pobj is None:
-                continue
 
-            ## Check if pobj is related to object 
-            # Here i am considering, it if not related to time then it must be place      
-            if not pobj.ent_type_ in ("TIME", "DATE") and not pobj.text.lower() in LIST_TIME_NOUN:
-                non_temporal_token_list.append(prep_token)
+            if prep_token.dep_ == "npadvmod":
+                temporal_token_list.append(prep_token)
                 continue
+            else:
+                pobj = next((child for child in prep_token.children if child.dep_ == "pobj"), None)
+                if pobj is None:
+                    continue
+
+                ## Check if pobj is related to object 
+                # Here i am considering, it if not related to time then it must be place      
+                if not pobj.ent_type_ in ("TIME", "DATE") and not pobj.text.lower() in LIST_TIME_NOUN:
+                    non_temporal_token_list.append(prep_token)
+                    continue
             
-            temporal_token_list.append(prep_token)
+                temporal_token_list.append(prep_token)
 
         temporal_data = []
         for temporal_token in temporal_token_list:
@@ -324,28 +311,8 @@ class MittiPlugin:
     
     def _prepare_location_from_token(self, verb_or_noun):
 
-        ## from this verb find any child which is in a prepositional phrase indicating location
-        ## Check also that if it is at on then it is not TIME or DATE 
-        main_verb_preposition_list = [
-            
-                child
-                for child in verb_or_noun.children
-                if child.dep_ == "prep"
-                and child.text.lower() in PREPOSITION_LIST_ALL
-            
-        ]
-
-        if main_verb_preposition_list is None or not main_verb_preposition_list:
-            return None
-
-
         ## Find all preposition tokens which are part of this main_verb_preposition subtree
-        all_prep_tokens = []
-        for main_verb_preposition in main_verb_preposition_list:
-            for token in main_verb_preposition.subtree:
-                if token.text.lower() in PREPOSITION_LIST_ALL:
-                    all_prep_tokens.append(token)
-
+        all_prep_tokens = self._find_all_prep_tokens(verb_or_noun)
 
         ## Now traverse all prep tokens and check if their pobj is time or location 
         location_token_list = []
@@ -391,9 +358,29 @@ class MittiPlugin:
 
         return None
 
-        
 
+    def _find_all_prep_tokens(self, token):
+
+        prep_token_list = []
+
+        ## Check if all tokens of this subtree are ADP then it is preposition token
+        for t in token.subtree:
+            if t.pos_ == "ADP":
+                prep_token_list.append(t)
+
+        return prep_token_list
+
+
+    def _find_all_npadvmod_tokens(self, token):
     
+        npadvmod_token_list = []
+    
+        for t in token.subtree:
+            if t.dep_ == "npadvmod":
+                npadvmod_token_list.append(t)
+    
+        return npadvmod_token_list
+
 
     def extract_entity_from_clauses(self, data):
 

@@ -9,7 +9,6 @@ def test_clause_parsing():
     mitti.set_verbosity(0)
     entry = DocumentToSpacyPlugin()
     story = "On a sunny afternoon in the park at 10:00 AM, a little boy named Ravi lost his favorite red ball. He searched everywhere until he found it stuck in a bush near the old oak tree. With a big smile, Ravi hugged the ball and ran back to his mother, happy to have his friend back."
-    # story = "ram and shyam eats apple at 10:00 AM"
     doc = entry.spacy_doc(story)
     mitti.index(doc)
 
@@ -29,6 +28,15 @@ def test_clause_parsing_3():
     entry = DocumentToSpacyPlugin()
     story = "Yesterday evening in New York City, Tom ran from Central Park to Times Square. He stopped briefly at a street vendor near 42nd Street. Finally, he reached the train station at Grand Central Terminal."
     # story = "ram and shyam eats apple at 10:00 AM"
+    doc = entry.spacy_doc(story)
+    mitti.index(doc)
+
+def test_clause_parsing_4():
+    mitti = MittiPlugin()
+    mitti.set_verbosity(0)
+    entry = DocumentToSpacyPlugin()
+    story = "Yesterday evening in New York City, Tom ran from Central Park to Times Square."
+    story = "ram and shyam eats apple at 10:00 AM"
     doc = entry.spacy_doc(story)
     mitti.index(doc)
 
