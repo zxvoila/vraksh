@@ -13,6 +13,15 @@ def test_clause_parsing():
     doc = entry.spacy_doc(story)
     mitti.index(doc)
 
+def test_clause_parsing_2():
+    mitti = MittiPlugin()
+    mitti.set_verbosity(0)
+    entry = DocumentToSpacyPlugin()
+    story = "On a sunny afternoon in the park, a little boy named Ravi lost his favorite red ball"
+    # story = "ram and shyam eats apple at 10:00 AM"
+    doc = entry.spacy_doc(story)
+    mitti.index(doc)
+
 
 def test_who_run_action_1():
 

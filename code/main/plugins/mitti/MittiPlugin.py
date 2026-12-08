@@ -295,9 +295,6 @@ class MittiPlugin:
         )
 
 
-
-
-
     def extract_entity_from_clauses(self, data):
 
         for clause in data:
