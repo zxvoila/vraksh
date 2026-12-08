@@ -8,11 +8,22 @@ def test_clause_parsing():
     mitti = MittiPlugin()
     mitti.set_verbosity(0)
     entry = DocumentToSpacyPlugin()
-    doc = entry.spacy_doc("Ram eats an apple because he is hungry")
+    story = "On a sunny afternoon in the park, a little boy named Ravi lost his favorite red ball. He searched everywhere until he found it stuck in a bush near the old oak tree. With a big smile, Ravi hugged the ball and ran back to his mother, happy to have his friend back."
+    # story = "ram and shyam eats apple at 10:00 AM"
+    doc = entry.spacy_doc(story)
+    mitti.index(doc)
+
+def test_clause_parsing_2():
+    mitti = MittiPlugin()
+    mitti.set_verbosity(0)
+    entry = DocumentToSpacyPlugin()
+    story = "On a sunny afternoon in the park, a little boy named Ravi lost his favorite red ball"
+    # story = "ram and shyam eats apple at 10:00 AM"
+    doc = entry.spacy_doc(story)
     mitti.index(doc)
 
 
-def test_who_run_action():
+def test_who_run_action_1():
 
     mitti = MittiPlugin()
     mitti.set_verbosity(0)
@@ -29,6 +40,26 @@ def test_who_run_action():
     doer_id_2 = mitti.who_action(token)
     assert doer_id_2 is not None
     assert entry.get_token_by_id(doc, doer_id_2).text == "Amit"
+
+
+def test_who_run_action_2():
+
+    mitti = MittiPlugin()
+    mitti.set_verbosity(0)
+    entry = DocumentToSpacyPlugin()
+    story = "amit works in freshworks because he likes it and enjoys the challenges. he wants to become an architect. he said that he will succeed."
+    doc = entry.spacy_doc(story)
+
+    mitti.index(doc)
+    doer_id = mitti.who_action(doc[6])
+    assert doer_id is not None
+    assert entry.get_token_by_id(doc, doer_id).text == "he"
+
+
+    token = entry.get_token_by_text(doc, "works", 1)
+    doer_id_2 = mitti.who_action(token)
+    assert doer_id_2 is not None
+    assert entry.get_token_by_id(doc, doer_id_2).text == "amit"
 
 
 def test_time_of_action():

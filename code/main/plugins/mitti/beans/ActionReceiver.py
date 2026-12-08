@@ -16,6 +16,10 @@ class ActionReceiver:
         self.is_work_of_art = False
         self.is_law = False
         self.is_language = False
+        self.is_secondary_receiver = False
+        self.primary_receiver_id = None
+        self.link_to_primary_by = None
+
 
     def set_spacy_token(self, spacy_token):
         self.action_receiver_spacy_token = spacy_token
@@ -32,7 +36,14 @@ class ActionReceiver:
         self.is_law = spacy_token.ent_type_ == "LAW"
         self.is_language = spacy_token.ent_type_ == "LANGUAGE"
 
-    
+
+    def set_primary_receiver_id(self, primary_receiver_id):
+        self.is_secondary_receiver = True
+        self.primary_receiver_id = primary_receiver_id
+
+    def set_link_to_primary_by(self, link_to_primary_by):
+        self.link_to_primary_by = link_to_primary_by
+
     def from_dict(self, data):
         self.receiver_text = data.get("text")
         self.is_person = data.get("is_person", False)
@@ -46,7 +57,11 @@ class ActionReceiver:
         self.is_law = data.get("is_law", False)
         self.is_language = data.get("is_language", False)
         self.spacy_token_id = data.get("spacy_token_id")
+        self.is_secondary_receiver = data.get("is_secondary_receiver", False)
+        self.primary_receiver_id = data.get("primary_receiver_id")
+        self.link_to_primary_by = data.get("link_to_primary_by")
         return self
+
 
         
     def to_dict(self):
@@ -62,6 +77,9 @@ class ActionReceiver:
             "is_work_of_art": self.is_work_of_art,
             "is_law": self.is_law,
             "is_language": self.is_language,
-            "spacy_token_id": self.spacy_token_id
+            "spacy_token_id": self.spacy_token_id,
+            "is_secondary_receiver": self.is_secondary_receiver,
+            "primary_receiver_id": self.primary_receiver_id,
+            "link_to_primary_by": self.link_to_primary_by
         }
     

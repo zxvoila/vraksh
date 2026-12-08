@@ -1,52 +1,21 @@
-import plugins.mitti.MittiPlugin as MittiPlugin
-import plugins.entry.DocumentToSpacyPlugin as DocumentToSpacyPlugin
+from simplenlg.framework import *
+from simplenlg.lexicon import Lexicon
+from simplenlg.realiser.english import Realiser
+from simplenlg.features import *
 
-entryPoint = DocumentToSpacyPlugin.DocumentToSpacyPlugin()
-mitti = MittiPlugin.MittiPlugin()
+lexicon = Lexicon.getDefaultLexicon()
+realiser = Realiser(lexicon)
+pf = NLGFactory(lexicon)  # Changed from PhraseFactory to NLGFactory
 
-
-# Test cases 
-
-## Testing for Ram eats an apple 
-spacy_doc = entryPoint.spacy_doc("Ram eats an apple. Amit eats an orange")
-mitti.truncate()
-mitti.index(spacy_doc)
-
-mitti.set_debug(True, 1)
-doer_id = mitti.who_action(spacy_doc[1])
-if doer_id != None:
-    print("Doer is " , entryPoint.get_token_by_id(spacy_doc, doer_id).text)
-    assert entryPoint.get_token_by_id(spacy_doc, doer_id).text == "Ram", "FAILED"
-
-receiver_id = mitti.whom_doer_action(spacy_doc[1], spacy_doc[0])
-if receiver_id != None:
-    print("Receiver is " , entryPoint.get_token_by_id(spacy_doc, receiver_id).text)
-    assert entryPoint.get_token_by_id(spacy_doc, receiver_id).text == "apple", "FAILED"
-
-## Testing for Amit eats and orange
-mitti.set_debug(True, 1)
-doer_id = mitti.who_action(spacy_doc[6])
-if doer_id != None:
-    print("Doer is " , entryPoint.get_token_by_id(spacy_doc, doer_id).text)
-    assert entryPoint.get_token_by_id(spacy_doc, doer_id).text == "Amit", "FAILED"
-
-receiver_id = mitti.whom_doer_action(spacy_doc[6], spacy_doc[5])
-if receiver_id != None:
-    print("Receiver is " , entryPoint.get_token_by_id(spacy_doc, receiver_id).text)
-    assert entryPoint.get_token_by_id(spacy_doc, receiver_id).text == "orange", "FAILED"
+subject = pf.createNounPhrase("Amit")
+verb = pf.createVerbPhrase("eat")
+obj = pf.createNounPhrase("apple")
+clause = pf.createClause(subject, verb, obj)
+sub_clause = pf.createClause(pf.createNounPhrase("he"), pf.createVerbPhrase("be"), pf.createAdjectivePhrase("hungry"))
+sub_clause.setFeature(Feature.COMPLEMENTISER, "because")
+clause.addComplement(sub_clause)
+print(realiser.realiseSentence(clause))
 
 
-## Testing time queries 
-spacy_doc = entryPoint.spacy_doc("Ram eats an apple at 12 PM. Sunday, Amit eats an orange in Morning")
-mitti.truncate()
-mitti.index(spacy_doc)
-
-time = mitti.when_action(spacy_doc[1], spacy_doc[0])
-if time != None:
-    print("Time is " , time)
-    assert time == "at 12 PM", time
-
-time = mitti.when_action(spacy_doc[11], spacy_doc[10])
-if time != None:
-    print("Time is " , time)
-    assert time == "Sunday Morning", time
+clause.setFeature(Feature.INTERROGATIVE_TYPE, InterrogativeType.WHERE)
+print(realiser.realiseSentence(clause))

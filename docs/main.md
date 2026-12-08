@@ -133,6 +133,30 @@ This is a good case study! Even though "Amit" is inherited as the subject of "ru
 **Key takeaway for your vraksh project**: When analyzing clause structures, check not just subject inheritance, but also the semantic relationship (purpose, condition, reason, etc.) to correctly classify clause types.
 
 
+## Complete List of Part of Speech 
+
+Complete POS Tag List:
+
+Tag	Meaning	Examples
+NOUN	Noun	amit, john, company, work
+VERB	Verb	work, run, like, become
+ADJ	Adjective	fresh, big, happy, quick
+ADV	Adverb	quickly, very, here, tomorrow
+PROPN	Proper Noun	Amit, Google, Freshworks
+PRON	Pronoun	he, she, it, they, you
+DET	Determiner	the, a, an, this, that
+ADP	Adposition (preposition)	in, on, at, by, to
+CCONJ	Coordinating Conjunction	and, or, but, nor, yet
+SCONJ	Subordinating Conjunction	because, if, since, although
+NUM	Number	1, 2, 100, first, second
+AUX	Auxiliary verb	is, was, will, would, can
+INTJ	Interjection	oh, ah, wow, hello
+PUNCT	Punctuation	., , ! ? ; :
+X	Other	(rare foreign words, etc.)
+SYM	Symbol	@, #, +, -
+SPACE	Whitespace	(usually ignored)
+
+
 
 ## Design of Canvas 
 
