@@ -4,11 +4,6 @@ import spacy
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from sympy import true
-from plugins.mitti.parsers.ActionParser import ActionParser
-from plugins.mitti.parsers.ActionDoerParser import ActionDoerParser
-from plugins.mitti.parsers.ActionReceiverParser import ActionReceiverParser
-from plugins.mitti.parsers.ActionTemporalParser import ActionTemporalParser
-from plugins.mitti.beans.Action import Action
 from spacy import displacy
 import logging
 import json 
@@ -329,6 +324,36 @@ class MittiPlugin:
                 location_token_list.append(prep_token)
 
         return self._prepare_exclusive_clause(location_token_list, non_location_token_list)
+
+
+    def prepare_manner_for_verb(self, token):
+    
+            ## Find all preposition tokens which are part of this main_verb_preposition subtree
+            all_prep_tokens = self._find_all_prep_tokens(token)
+            
+            ## Now traverse all prep tokens and check if their pobj is time or location 
+            location_token_list = []
+            non_location_token_list = []
+            for prep_token in all_prep_tokens:
+    
+                ## What are the prepositions that indicate manner?
+                if prep_token.text.lower() in ["with", "by"]:
+                    location_token_list.append(prep_token)
+                    continue
+            
+                pobj = next((child for child in prep_token.children if child.dep_ == "pobj"), None)
+                if pobj is None:
+                    continue
+            
+                ## Check if pobj is related to time     
+                if pobj.ent_type_ in ("TIME", "DATE") or pobj.text.lower() in LIST_TIME_NOUN:
+                    non_location_token_list.append(prep_token)
+                    continue
+            
+                else:
+                    non_location_token_list.append(prep_token)
+    
+            return self._prepare_exclusive_clause(location_token_list, non_location_token_list)
 
 
     def _prepare_exclusive_clause(self, inclusive_token_list, excluding_token_list):            
