@@ -6,13 +6,18 @@ from .NounAdjective import NounAdjective
 
 class VerbDoer:
 
-    def __init__(self, doers):
+    def __init__(self, doers : dict):
         self.doers = doers
 
+    def to_dict(self):
+        return {
+            "doers": self.doers
+        }
 
-    def get_doer_adjective(self):
-        adjectives = NounAdjective.scrap(self.doers)
-        return [NounAdjective(adjective) for adjective in adjectives]
+
+    def get_adjective(self):
+        return NounAdjective.scrap(self.doers["doer"])
+        
 
 
     @staticmethod
@@ -30,7 +35,7 @@ class VerbDoer:
                 "cc": None,
             }
 
-            doer_data.append(main_doer)
+            doer_data.append(VerbDoer(main_doer))
 
 
         ## If doer is none then check if verb is sub ordinate i.e conj or xcomp then inherit the doer from the parent verb
@@ -41,11 +46,11 @@ class VerbDoer:
                 None,
             )
             if doer is not None:
-                doer_data.append({
+                doer_data.append(VerbDoer({
                     "doer": doer,
                     "type": "main",
                     "cc": None,
-                })
+                }))
 
 
         ## find if any other doer linked with this doer with AND OR BUT and append their doer, cc into doer_data
@@ -63,11 +68,11 @@ class VerbDoer:
             )
 
             if doer_cc is not None and doer_cc.text.lower() in ("and", "or", "but"):
-                doer_data.append({
+                doer_data.append(VerbDoer({
                     "doer": doer_child,
                     "type": "conj",
                     "cc": doer_cc,
-                })
+                }))
 
             doer = doer_child
                 

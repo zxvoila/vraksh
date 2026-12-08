@@ -18,7 +18,7 @@ from .VerbReceiver import VerbReceiver
 
 class Clause:
 
-    def __init__(self, clause):
+    def __init__(self, clause :dict):
         self.clause = clause
 
     @staticmethod
@@ -26,16 +26,30 @@ class Clause:
         data = []
         Clause._extract_clause_from_sentence(sentence, data)
         return data
+
+    def get_clause_id(self):
+        return self.clause["clause_id"]
+    
+    def get_clause_str(self):
+        return self.clause["clause_str"]
+
+    def get_semantic_clause_type(self):
+        return self.clause.get("semantic_clause_type")
+
+    def get_parent_clause_id(self):
+        return self.clause["parent_clause_id"]
     
     def get_verb_from_clause(self):
         return self.clause["spacy_token"]
 
     def get_verb(self):
-        return Verb(Verb.scrap(self.clause))
+        return Verb.scrap(self.clause)
 
     def is_main_clause(self):
         return self.clause["parent_clause_id"] is None
 
+    def to_dict(self):
+        return self.clause
 
     @staticmethod
     def _extract_clause_from_sentence(sentence, data):

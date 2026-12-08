@@ -20,10 +20,15 @@ PREPOSITION_LIST_ALL = PREPOSITION_LIST_TIME + PREPOSITION_LIST_LOCATION
 class VerbTemporal:
 
 
-    def __init__(self, temporal):
+    def __init__(self, temporal: str):
         self.temporal = temporal
 
-        
+
+    def to_dict(self):
+        return {
+            "temporal": self.temporal
+        }
+    
     @staticmethod
     def scrap(verb):
 
@@ -51,7 +56,7 @@ class VerbTemporal:
             
                 temporal_token_list.append(prep_token)
 
-        return VerbTemporal._prepare_exclusive_clause(temporal_token_list, non_temporal_token_list)
+        return VerbTemporal(VerbTemporal._prepare_exclusive_clause(temporal_token_list, non_temporal_token_list))
     
 
     @staticmethod

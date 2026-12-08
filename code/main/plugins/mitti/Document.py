@@ -22,7 +22,6 @@ class Document:
 
         doc = nlp(doc_str)
         sentence_list = Sentence.scrap(doc)
-
-        return [Sentence(sentence) for sentence in sentence_list]
+        return sentence_list
 
     

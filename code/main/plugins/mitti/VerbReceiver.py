@@ -6,24 +6,27 @@ from .NounAdjective import NounAdjective
 
 class VerbReceiver:
 
-    def __init__(self, receiver):
+    def __init__(self, receiver: dict):
         self.receiver = receiver
 
-    def get_receiver_adjective(self):
-        adjectives = NounAdjective.scrap(self.receiver)
-        return [NounAdjective(adjective) for adjective in adjectives]
+    def to_dict(self):
+        return {
+            "receiver": self.receiver
+        }
 
+    def get_adjective(self):
+        return NounAdjective.scrap(self.receiver["receiver"])
 
     @staticmethod
     def scrap(verb : spacy.tokens.Token):
         receiver_data = []
         receiver = next((child for child in verb.children if child.dep_ in ("dobj", "obj", "dative", "iobj")), None)
         if receiver is not None:
-            receiver_data.append({
+            receiver_data.append(VerbReceiver({
                 "receiver": receiver,
                 "type": "main",
                 "cc": None,
-            })
+            }))
             
         while receiver is not None:
             receiver_child = next(
@@ -38,11 +41,11 @@ class VerbReceiver:
                 None,
             )
             if receiver_cc is not None and receiver_cc.text.lower() in ("and", "or", "but"):
-                receiver_data.append({
+                receiver_data.append(VerbReceiver({
                     "receiver": receiver_child,
                     "type": "conj",
                     "cc": receiver_cc,
-                })
+                })) 
 
             receiver = receiver_child
 

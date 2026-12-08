@@ -9,6 +9,15 @@ import logging
 import json 
 import networkx as nx
 import uuid
+from .Document import Document
+from .Sentence import Sentence
+from .Clause import Clause
+from .Verb import Verb
+from .VerbDoer import VerbDoer
+from .VerbReceiver import VerbReceiver
+from .VerbLocation import VerbLocation
+from .VerbTemporal import VerbTemporal
+from .NounAdjective import NounAdjective
 
 
 from tinydb import TinyDB, where
@@ -73,14 +82,42 @@ class MittiPlugin:
         return data
 
         
-    def index(self, spacy_doc):
+    def index(self, doc_str):
 
-        for i, sentence in enumerate(spacy_doc.sents):
-            data = []
-            self.extract_clause_from_sentence(sentence, data)
-            self.extract_entity_from_clauses(data)
-            self.kb.append(data)
+        
+        document = Document()
+        sentence_list : list[Sentence] = document.get_sentences(doc_str)
+        for sentence in sentence_list:
+            sentence_data = []
+            clause_list : list[Clause]= sentence.get_clause_list()
+            for clause in clause_list:
+                verb : Verb = clause.get_verb()
+                verb_doer_list : list[VerbDoer] = verb.get_doer_list()
+                for verb_doer in verb_doer_list:
+                    verb_doer.adjective = verb_doer.get_adjective()
 
+                verb_receiver_list : list[VerbReceiver] = verb.get_receiver_list()
+                for verb_receiver in verb_receiver_list:
+                    verb_receiver.adjective = verb_receiver.get_adjective()
+
+                verb_location : VerbLocation = verb.get_location()
+                verb_temporal : VerbTemporal = verb.get_temporal()
+                # verb_adjective : NounAdjective = verb.get_adjective()
+
+                sentence_data.append({
+                    "clause_str": clause.get_clause_str(),
+                    "parent_clause_id": clause.get_parent_clause_id(),
+                    "spacy_clause_type": clause.get_semantic_clause_type(),
+                    "clause_id": clause.get_clause_id(),
+                    "verb": clause.get_verb_from_clause(),
+                    "doer": [verb_doer.to_dict() for verb_doer in verb_doer_list],
+                    "receiver": [verb_receiver.to_dict() for verb_receiver in verb_receiver_list],
+                    "location": verb_location.to_dict(),
+                    "temporal": verb_temporal.to_dict(),
+                    # "adjective": verb_adjective,
+                })
+
+            self.kb.append(sentence_data)
                         
         print(json.dumps(self.kb, default=str))
 

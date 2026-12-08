@@ -19,8 +19,13 @@ PREPOSITION_LIST_ALL = PREPOSITION_LIST_TIME + PREPOSITION_LIST_LOCATION
 
 class VerbLocation:
 
-    def __init__(self, location):
+    def __init__(self, location: str):
         self.location = location
+
+    def to_dict(self):
+        return {
+            "location": self.location
+        }
 
     @staticmethod
     def scrap(token):
@@ -50,7 +55,7 @@ class VerbLocation:
             else:
                 location_token_list.append(prep_token)
 
-        return VerbLocation._prepare_exclusive_clause(location_token_list, non_location_token_list)
+        return VerbLocation(VerbLocation._prepare_exclusive_clause(location_token_list, non_location_token_list))
 
 
     @staticmethod

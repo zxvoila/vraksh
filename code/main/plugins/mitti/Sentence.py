@@ -4,6 +4,7 @@ from pydoc import doc
 import spacy
 from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+import spacy.tokens
 from sympy import true
 from spacy import displacy
 import logging
@@ -15,7 +16,7 @@ from .Clause import Clause
 
 class Sentence:
 
-    def __init__(self, sentence : spacy.tokens.Span):
+    def __init__(self, sentence :spacy.tokens.Span):
         self.sentence = sentence
 
 
@@ -25,5 +26,5 @@ class Sentence:
 
     
     def get_clause_list(self):
-        clause_list = Clause.scrap(self.sentence)
-        return [ Clause(clause) for clause in clause_list]
+        return Clause.scrap(self.sentence)
+        
