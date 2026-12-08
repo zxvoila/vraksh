@@ -363,10 +363,19 @@ class MittiPlugin:
 
         prep_token_list = []
 
+        direct_prep_list = []
+        ## First find direct prep from this token 
+        for child in token.children:
+            if child.dep_ == "prep":
+                direct_prep_list.append(child)
+
+        
         ## Check if all tokens of this subtree are ADP then it is preposition token
-        for t in token.subtree:
-            if t.pos_ == "ADP":
-                prep_token_list.append(t)
+        for token in direct_prep_list:
+            for t in token.subtree:
+                if t.pos_ == "ADP":
+                    prep_token_list.append(t)
+
 
         return prep_token_list
 
@@ -374,7 +383,7 @@ class MittiPlugin:
     def _find_all_npadvmod_tokens(self, token):
     
         npadvmod_token_list = []
-    
+
         for t in token.subtree:
             if t.dep_ == "npadvmod":
                 npadvmod_token_list.append(t)
@@ -387,11 +396,18 @@ class MittiPlugin:
         for clause in data:
             spacy_token = clause["spacy_token"]
             doer_data = self.prepare_doer_for_verb(spacy_token)
+
+            for doer in doer_data:
+                doer["location"] = self.prepare_location_from_noun(doer["doer"])
+
             receiver_data = self.prepare_receiver_for_verb(spacy_token)
-            location = self.prepare_location_from_verb(spacy_token)
+            for receiver in receiver_data:
+                receiver["location"] = self.prepare_location_from_noun(receiver["receiver"])
+
+            verb_location = self.prepare_location_from_verb(spacy_token)
             temporal = self.prepare_temporal_for_verb(spacy_token)
             clause["verb_temporal"] = temporal
-            clause["verb_location"] = location
+            clause["verb_location"] = verb_location
             clause["verb_doer"] = doer_data
             clause["verb_receiver"] = receiver_data
 
