@@ -23,6 +23,9 @@ db.truncate()
 SCRIPT_DIR = Path(__file__).resolve().parent
 LOG_FILE = SCRIPT_DIR / "app.log"
 
+## Add list of all prepositions
+PREPOSITION_LIST = ["at", "on", "under", "over", "around", "in", "at", "on", "under", "over", "near", "inside", "outside"]
+
 logging.basicConfig(
     filename=LOG_FILE,
     level=logging.INFO,
@@ -268,7 +271,7 @@ class MittiPlugin:
 
         ## from this verb find any child which is in a prepositional phrase indicating location
         ## Check also that if it is at on then it is not TIME or DATE 
-        location = next(
+        main_verb_preposition = next(
             (
                 child
                 for child in verb.children
@@ -277,23 +280,31 @@ class MittiPlugin:
             ),
             None,
         )
-        if location is None:
+        if main_verb_preposition is None:
             return None
 
-        ## excluding if time is interpreted as location
-        if location.text.lower() in ("at", "on") and any(
-            token.ent_type_ in ("TIME", "DATE")
-            for child in location.children
-            if child.dep_ in ("pobj", "obj")
-            for token in child.subtree
-        ):
-            return None
 
-        return next(
-            (" ".join(token.text for token in child.subtree) for child in location.children if child.dep_ in ("pobj", "obj")),
-            None,
-        )
+        ## Find all preposition tokens which are part of this main_verb_preposition subtree
+        all_prep_tokens = []
+        for token in main_verb_preposition.subtree:
+            if token.text.lower() in PREPOSITION_LIST:
+                all_prep_tokens.append(token)
 
+
+        ## Now traverse all prep tokens and check if their pobj is time or location 
+        location_data = []
+        for prep_token in all_prep_tokens:
+            pobj = next((child for child in prep_token.children if child.dep_ == "pobj"), None)
+            if pobj is None:
+                continue
+
+            ## Check if pobj is related to time     
+            if pobj.ent_type_ in ("TIME", "DATE") or pobj.text.lower() in {"morning", "afternoon", "evening", "night", "noon", "midnight"}:
+                continue
+
+            location_data.append(" ".join(tok.text_with_ws for tok in prep_token.subtree).strip())
+
+        return " ".join(location_data) if location_data else None
 
     def extract_entity_from_clauses(self, data):
 
