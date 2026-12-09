@@ -5,9 +5,11 @@ from plugins.mitti.MittiPlugin import MittiPlugin
 
 def test_clause_parsing():
     mitti = MittiPlugin()
-    mitti.set_verbosity(0)
-    story = "On a sunny afternoon in the park at 10:00 AM, a little boy named Ravi lost his favorite red ball. He searched everywhere until he found it stuck in a bush near the old oak tree. With a big smile, Ravi hugged the ball and ran back to his mother, happy to have his friend back."
-    mitti.index(story)
+    # mitti.set_verbosity(0)
+    # story = "On a sunny afternoon in the park at 10:00 AM, a little boy named Ravi lost his favorite red ball. He searched everywhere until he found it stuck in a bush near the old oak tree. With a big smile, Ravi hugged the ball and ran back to his mother, happy to have his friend back."
+    # mitti.index(story)
+    # mitti.fill_in("Ravi lost")
+    mitti.finder("Ravi lost")
 
 def test_clause_parsing_1():
     mitti = MittiPlugin()

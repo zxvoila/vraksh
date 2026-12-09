@@ -10,6 +10,9 @@ import json
 import networkx as nx
 import uuid
 
+from .Indexer import Indexer
+from .Finder import Finder
+
 from .VerbAdverb import VerbAdverb
 from .Document import Document
 from .Sentence import Sentence
@@ -40,24 +43,18 @@ logging.basicConfig(
 
 class MittiPlugin:
 
-    # Initialize the Mitti entity parser with a document
     def __init__(self):
-        self.verbose_level = 0
-        self.type = "processor"
-        self.kb = []
+        pass
 
-
-    def set_verbosity(self, level = 0):
-        self.verbose_level = level 
-        logging.info(json.dumps({"event": f"Verbosity set to level {self.verbose_level}"})) if self.verbose_level > 0 else None
-
-    def truncate(self):
-        db.truncate()
-        logging.info(json.dumps({"event": "Database truncated."})) if self.verbose_level > 0 else None
-
-        
     def index(self, doc_str):
+        self.kb = Indexer().index(doc_str)
 
-        document = Document(doc_str)
-        self.kb = document.to_dict()
-        print(json.dumps(self.kb, default=str))
+    def finder(self, doc_str):
+        finder = Finder(doc_str, "")
+        return finder.find_anchor()
+
+    
+
+
+
+

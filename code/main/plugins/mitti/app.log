@@ -134,3 +134,14 @@
 {"event": "Match", "search": "time", "action_spacy_token_id": 3, "action_text": "eats", "doer_spacy_token_id": 2, "doer_text": "Ram", "matches": [{"sentence_index": 0, "action": {"text": "eats", "lemma": "eat", "is_main": true, "is_aux": false, "is_present": true, "is_past": false, "is_future": false, "spacy_token_id": 3}, "doer": {"text": "Ram", "is_person": true, "is_gpe": false, "is_organization": false, "is_location": false, "is_facility": false, "is_product": false, "is_event": false, "is_work_of_art": false, "is_law": false, "is_language": false, "spacy_token_id": 2}, "receiver": {"text": "apple", "is_person": false, "is_gpe": false, "is_organization": false, "is_location": false, "is_facility": false, "is_product": false, "is_event": false, "is_work_of_art": false, "is_law": false, "is_language": false, "spacy_token_id": 5}, "time": {"action_time": "Monday at 12 PM"}}]}
 {"event": "Searching", "search": "time", "action_spacy_token_id": 13, "action_text": "eats", "doer_spacy_token_id": 12, "doer_text": "Amit"}
 {"event": "Match", "search": "time", "action_spacy_token_id": 13, "action_text": "eats", "doer_spacy_token_id": 12, "doer_text": "Amit", "matches": [{"sentence_index": 1, "action": {"text": "eats", "lemma": "eat", "is_main": true, "is_aux": false, "is_present": true, "is_past": false, "is_future": false, "spacy_token_id": 13}, "doer": {"text": "Amit", "is_person": true, "is_gpe": false, "is_organization": false, "is_location": false, "is_facility": false, "is_product": false, "is_event": false, "is_work_of_art": false, "is_law": false, "is_language": false, "spacy_token_id": 12}, "receiver": {"text": "orange", "is_person": false, "is_gpe": false, "is_organization": false, "is_location": false, "is_facility": false, "is_product": false, "is_event": false, "is_work_of_art": false, "is_law": false, "is_language": false, "spacy_token_id": 15}, "time": {"action_time": "Sunday around morning"}}]}
+Finished processing state start exit callbacks.
+Finished processing state sub_match enter callbacks.
+Finished processing state sub_match exit callbacks.
+Finished processing state verb_match enter callbacks.
+Finished processing state verb_match exit callbacks.
+Finished processing state receiver_match enter callbacks.
+Finished processing state receiver_match exit callbacks.
+Finished processing state end enter callbacks.
+Executed callback 'match_receiver'
+Executed callback 'match_verb'
+Executed callback 'match_sub'

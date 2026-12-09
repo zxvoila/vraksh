@@ -26,7 +26,7 @@ class Clause:
         data = []
         Clause._extract_clause_from_sentence(sentence, data)
         return data
-
+    
     def get_clause_id(self):
         return self.clause["clause_id"]
     
