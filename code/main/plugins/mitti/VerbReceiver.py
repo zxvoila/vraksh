@@ -10,15 +10,14 @@ class VerbReceiver:
         self.receiver = receiver
 
     def to_dict(self):
-        return {
-            "receiver": self.receiver
-        }
+        self.receiver["adjective"] = [adj.to_dict() for adj in self.get_adjective()]
+        return self.receiver
 
-    def get_adjective(self):
+    def get_adjective(self) -> list[NounAdjective]:
         return NounAdjective.scrap(self.receiver["receiver"])
 
     @staticmethod
-    def scrap(verb : spacy.tokens.Token):
+    def scrap(verb : spacy.tokens.Token) -> list:
         receiver_data = []
         receiver = next((child for child in verb.children if child.dep_ in ("dobj", "obj", "dative", "iobj")), None)
         if receiver is not None:

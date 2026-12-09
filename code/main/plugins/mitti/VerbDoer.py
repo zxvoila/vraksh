@@ -10,18 +10,16 @@ class VerbDoer:
         self.doers = doers
 
     def to_dict(self):
-        return {
-            "doers": self.doers
-        }
+        self.doers["adjective"] = [adj.to_dict() for adj in self.get_adjective()]
+        return self.doers
 
 
-    def get_adjective(self):
+    def get_adjective(self) -> list["NounAdjective"]:
         return NounAdjective.scrap(self.doers["doer"])
         
 
-
     @staticmethod
-    def scrap(verb : spacy.tokens.Token):
+    def scrap(verb : spacy.tokens.Token) -> list:
         
         doer_data = []
 

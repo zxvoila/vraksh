@@ -6,11 +6,11 @@ class NounAdjective:
 
     def to_dict(self):
         return {
-            "adjective": self.adjective.text,
+            "adjective_text": self.adjective.text,
         }
     
     @staticmethod
-    def scrap(noun):
+    def scrap(noun) -> list["NounAdjective"]:
     
         ## Check if the noun has any direct adjectival modifiers
         return [

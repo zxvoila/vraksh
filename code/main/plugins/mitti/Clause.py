@@ -22,7 +22,7 @@ class Clause:
         self.clause = clause
 
     @staticmethod
-    def scrap(sentence):
+    def scrap(sentence : spacy.tokens.Doc) -> list["Clause"]:
         data = []
         Clause._extract_clause_from_sentence(sentence, data)
         return data
@@ -37,22 +37,29 @@ class Clause:
         return self.clause.get("semantic_clause_type")
 
     def get_parent_clause_id(self):
-        return self.clause["parent_clause_id"]
+        return self.clause.get("parent_clause_id")
     
     def get_verb_from_clause(self):
-        return self.clause["spacy_token"]
+        return self.clause.get("spacy_token")
 
     def get_verb(self):
-        return Verb.scrap(self.clause)
+        return Verb.scrap(self.clause.get("spacy_token"))
 
     def is_main_clause(self):
-        return self.clause["parent_clause_id"] is None
+        return self.clause.get("parent_clause_id") is None
 
     def to_dict(self):
-        return self.clause
+        return {
+            "clause_id": self.get_clause_id(),
+            "clause_str": self.get_clause_str(),
+            "semantic_clause_type": self.get_semantic_clause_type(),
+            "parent_clause_id": self.get_parent_clause_id(),
+            "spacy_token": self.get_verb_from_clause(),
+            "verb": self.get_verb().to_dict() if self.get_verb_from_clause() else None
+        }
 
     @staticmethod
-    def _extract_clause_from_sentence(sentence, data):
+    def _extract_clause_from_sentence(sentence, data: list["Clause"]) -> None:
 
         root_verb = Clause._get_root_verb(sentence)
         main_verb_clause = Clause.prepare_clause_for_verb(root_verb)
@@ -68,7 +75,7 @@ class Clause:
         return next((token for token in sentence if token.dep_ == "ROOT" and token.pos_ in ("VERB", "AUX")), None)
 
     @staticmethod
-    def _extract_clause_from_verb(verb, data):
+    def _extract_clause_from_verb(verb, data: list["Clause"]) -> None:
 
         ## Now check if has any advcl children
         advcl_child_list = [child for child in verb.children if child.dep_ == "advcl"]

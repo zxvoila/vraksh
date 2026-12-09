@@ -1,6 +1,8 @@
 
 import spacy.tokens
 
+from .VerbAdverb import VerbAdverb
+
 from .VerbReceiver import VerbReceiver
 
 from .VerbTemporal import VerbTemporal
@@ -14,25 +16,31 @@ class Verb:
         self.verb = verb
 
     @staticmethod
-    def scrap(clause):
-        return Verb(clause["spacy_token"])
+    def scrap(spacy_verb : spacy.tokens.Token):
+        return Verb(spacy_verb)
 
-    def get_doer_list(self):
+    def get_doer_list(self) -> list:
         return VerbDoer.scrap(self.verb)
 
-
-    def get_receiver_list(self):
+    def get_receiver_list(self) -> list:
         return VerbReceiver.scrap(self.verb)
 
-
-    def get_location(self):
-
+    def get_location(self) -> dict:
         return VerbLocation.scrap(self.verb)
 
-    def get_temporal(self):
+    def get_adverb_list(self) -> list:
+        return VerbAdverb.scrap(self.verb)
+
+    def get_temporal(self) -> dict:
         return VerbTemporal.scrap(self.verb)
+
 
     def to_dict(self):
         return {
-            "verb": self.verb
+            "verb": self.verb,
+            "doer_list": [doer.to_dict() for doer in self.get_doer_list()],
+            "receiver_list": [receiver.to_dict() for receiver in self.get_receiver_list()],
+            "verb_location": self.get_location().to_dict(),
+            "verb_adverb_list": [adverb.to_dict() for adverb in self.get_adverb_list()],
+            "verb_temporal": self.get_temporal().to_dict()
         }

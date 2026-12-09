@@ -1,11 +1,22 @@
 
+import spacy.tokens
+
 class VerbAdverb:
 
-    def prepare_advmod_for_verb(self, verb):
+    def __init__(self, adverb: spacy.tokens.Token):
+        self.adverb = adverb
+    
+    def to_dict(self):
+        return {
+            "adverb": self.adverb
+        }
+    
+    @staticmethod
+    def scrap(verb : spacy.tokens.Token) -> list:
 
         ## Check if the verb has any direct adverbial modifiers
         return [
-            child
+            VerbAdverb(child)
             for child in verb.children
             if child.dep_ == "advmod" and child.head == verb
         ]

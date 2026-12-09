@@ -21,10 +21,15 @@ class Sentence:
 
 
     @staticmethod
-    def scrap(doc):
+    def scrap(doc : spacy.tokens.Doc):
         return [Sentence(sentence) for sentence in doc.sents]   
 
     
-    def get_clause_list(self):
+    def get_clause_list(self) -> list:
         return Clause.scrap(self.sentence)
-        
+
+    def to_dict(self):
+        return {
+            "sentence_str": self.sentence.text,
+            "clause_list": [clause.to_dict() for clause in self.get_clause_list()]
+        }

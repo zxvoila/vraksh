@@ -18,10 +18,16 @@ nlp = spacy.load("en_core_web_trf")
 
 class Document:
 
-    def get_sentences(self, doc_str : str):
+    def __init__(self, doc_str):
+        self.doc = nlp(doc_str)
 
-        doc = nlp(doc_str)
-        sentence_list = Sentence.scrap(doc)
+    def get_sentence_list(self) -> list:
+
+        sentence_list = Sentence.scrap(self.doc)
         return sentence_list
 
-    
+    def to_dict(self):
+        return {
+            "doc_str": self.doc.text,
+            "sentence_list": [sentence.to_dict() for sentence in self.get_sentence_list()]
+        }
