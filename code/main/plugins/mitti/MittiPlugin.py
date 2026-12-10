@@ -44,7 +44,7 @@ logging.basicConfig(
 class MittiPlugin:
 
     def __init__(self):
-        self.G = nx.MultiDiGraph()
+        self.G = nx.MultiGraph()
 
     def index(self, doc_str):
 
