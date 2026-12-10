@@ -38,7 +38,7 @@ class Finder:
         machine.add_transition(trigger="match", source="verb_match", dest="receiver_match", after="match_receiver")
         machine.add_transition(trigger="match", source="*", dest="end")
 
-        self.match()
+        self.match() 
 
     def match_verb(self):
         print("Entered verb_match state")

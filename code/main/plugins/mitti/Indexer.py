@@ -44,6 +44,4 @@ class Indexer:
 
     def index(self, doc_str):
         document = Document(doc_str)
-        self.kb = document.to_dict()
-        print(json.dumps(self.kb, default=str))
-        return self.kb
+        return document

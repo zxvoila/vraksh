@@ -13,7 +13,6 @@ def test_clause_parsing():
 
 def test_clause_parsing_1():
     mitti = MittiPlugin()
-    mitti.set_verbosity(0)
     story = "Ravi hugged the ball and ran back to his mother, happy to have his friend back."
     mitti.index(story)
 
