@@ -20,7 +20,7 @@ class Verb:
         return Verb(spacy_verb)
 
     def is_aux_verb(self) -> bool:
-        return self.verb.dep_ == "aux"
+        return self.verb.pos_.lower() == "aux"
     
     def get_doer_list(self) -> list[VerbDoer]:
         return VerbDoer.scrap(self.verb)

@@ -22,7 +22,9 @@ class Sentence:
 
     @staticmethod
     def scrap(doc : spacy.tokens.Doc):
-        return [Sentence(sentence) for sentence in doc.sents]   
+
+        ## if sentence in doc.sentences is empty then return an empty list
+        return [Sentence(sentence) for sentence in doc.sents if sentence.text.strip() != ""]   
 
     
     def get_clause_list(self) -> list:

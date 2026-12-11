@@ -1,6 +1,7 @@
 
 
 from email import header
+from itertools import chain
 from platform import node
 from pyvis.network import Network
 
@@ -35,8 +36,6 @@ class KnowledgeGraph:
         doers = verb.get_doer_list()
         receivers = verb.get_receiver_list()
         nouns = doers + receivers
-        is_doer = False
-        is_receiver = False
 
                 
         ## Get list of doers and receivers and collect them in a list
@@ -87,11 +86,18 @@ class KnowledgeGraph:
 
                 ## Remove any edge from noun_name to root Node 
                 if self.G.has_edge("root", noun_name):
-                    self.G.remove_edge("root", noun_name)
+
+                    key = [
+                        key for key, attributes in self.G["root"][noun_name].items()
+                            if attributes.get("rel_name") == "hierarchy"
+                    ]
+
+                    for k in key:
+                        self.G.remove_edge("root", noun_name, key = k)
 
             else:
-                ## create a relationship with the root node
-                if not self.G.has_edge("root", noun_name):
+                ## Check if this noun_name has any relationship with any node
+                if not self.get_any_edge(noun_name):
                     self.G.add_edge("root", noun_name, rel_name="hierarchy")
 
             ## add verb to the doer node if it does not exists already
@@ -129,7 +135,21 @@ class KnowledgeGraph:
         edge_list.update(self.G.get_edge_data(node2, node1) or {})
         return edge_list
 
-    
+    def get_any_edge(self, node, type = "hierarchy"):
+        
+        matching_edges = []
+
+        # Combine edges going out from `node` and edges coming into `node`
+        all_edges = chain(
+            self.G.out_edges(node, keys=True, data=True),
+            self.G.in_edges(node, keys=True, data=True),
+        )
+
+        for u, v, key, attrs in all_edges:
+            if attrs.get("rel_name") == type:
+                matching_edges.append((u, v, key, attrs))
+        
+        return matching_edges
 
     def print(self):
         net = Network(
