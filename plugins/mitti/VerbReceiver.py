@@ -10,7 +10,7 @@ class VerbReceiver:
         self.receiver = receiver
 
     def to_dict(self):
-        self.receiver["adjective"] = [adj.to_dict() for adj in self.get_adjective()]
+        self.receiver["adjective_list"] = [adj.to_dict() for adj in self.get_adjective()]
         return self.receiver
 
     def get_adjective(self) -> list[NounAdjective]:

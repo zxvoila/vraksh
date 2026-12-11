@@ -10,7 +10,7 @@ class VerbDoer:
         self.doer = doer
 
     def to_dict(self):
-        self.doer["adjective"] = [adj.to_dict() for adj in self.get_adjective()]
+        self.doer["adjective_list"] = [adj.to_dict() for adj in self.get_adjective()]
         return self.doer
 
 

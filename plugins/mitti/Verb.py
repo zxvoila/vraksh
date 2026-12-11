@@ -19,6 +19,9 @@ class Verb:
     def scrap(spacy_verb : spacy.tokens.Token):
         return Verb(spacy_verb)
 
+    def is_aux_verb(self) -> bool:
+        return self.verb.dep_ == "aux"
+    
     def get_doer_list(self) -> list[VerbDoer]:
         return VerbDoer.scrap(self.verb)
 

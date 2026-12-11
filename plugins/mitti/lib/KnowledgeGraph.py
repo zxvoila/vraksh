@@ -15,7 +15,7 @@ from ..Verb import Verb
 class KnowledgeGraph:
 
     def __init__(self):
-        self.G = nx.MultiGraph()
+        self.G = nx.MultiDiGraph()
 
         ## Add a node with name root
         self.G.add_node("root", type="root")
@@ -26,100 +26,110 @@ class KnowledgeGraph:
             for c in sentence.get_clause_list():
                 print(f"for clause {c.get_clause_str()}")
                 verb = c.get_verb()
-                self.add_doer_to_kb(verb)
-                self.add_receiver_to_kb(verb)
+                self.add_noun_to_kb(verb)
                 
 
+    def add_noun_to_kb(self, verb : Verb):
 
-    def add_doer_to_kb(self, verb : Verb):
+        is_verb_aux = verb.is_aux_verb()
         doers = verb.get_doer_list()
+        receivers = verb.get_receiver_list()
+        nouns = doers + receivers
+        is_doer = False
+        is_receiver = False
+
                 
         ## Get list of doers and receivers and collect them in a list
-        for doer in doers:
-            print(doer.to_dict())
-            doer_name = doer.doer["doer"].text
+        for noun in nouns:
+            print(noun.to_dict())
+
+            ## Get the list of adjectives associated with this doer or receiver where type is acomp
+            if hasattr(noun, "doer") and noun.doer is not None:
+                noun_acomp_adjective_list = [adj for adj in noun.doer["adjective_list"] if adj["type"] == "acomp"]
+                is_doer = True
+            else:
+                noun_acomp_adjective_list = [adj for adj in noun.receiver["adjective_list"] if adj["type"] == "acomp"]
+                is_receiver = True
+
+            ## Get the list of adjectives associated with this doer or receiver where type is amod
+            if hasattr(noun, "doer") and noun.doer is not None:
+                noun_amod_adjective_list = [adj for adj in noun.doer["adjective_list"] if adj["type"] == "amod"]
+                is_doer = True
+            else:
+                noun_amod_adjective_list = [adj for adj in noun.receiver["adjective_list"] if adj["type"] == "amod"]
+                is_receiver = True
+
+            noun_name = noun.doer["doer"].text if hasattr(noun, "doer") and noun.doer is not None else noun.receiver["receiver"].text
             # adjective = doer.doer["doer"]["adjective"]
             verb_name = verb.verb.lemma_
         
             ## Add doer to the kb if it does not exists
-            if doer_name not in self.G.nodes:
-                self.G.add_node(doer_name, type="doer", verb = [verb_name])
+            if noun_name not in self.G.nodes:
+                self.G.add_node(noun_name, type="doer" if hasattr(noun, "doer") and noun.doer is not None else "receiver", verb = [verb_name] if not is_verb_aux else [])
+
+            ## Check if verb is aux 
+            if noun_acomp_adjective_list:
+
+                ## Get adjective of this doer where type is acomp
+                for adj in noun_acomp_adjective_list:
+                    adj_name = adj["text"]
+                    if adj_name not in self.G.nodes:
+                        self.G.add_node(adj_name, type="group")
+
+                    ## Add edge if it does not exists
+                    if not self.G.has_edge(noun_name, adj_name):
+                        self.G.add_edge(adj_name, noun_name, rel_name="hierarchy")
+
+                    ## Add this adjective node to root node 
+                    if not self.G.has_edge("root", adj_name):
+                        self.G.add_edge("root", adj_name, rel_name="hierarchy")
                 
-                ## connect the new doer node to the root node
-                self.G.add_edge("root", doer_name , rel_name = "hierarchy")
-                    
+
+                ## Remove any edge from noun_name to root Node 
+                if self.G.has_edge("root", noun_name):
+                    self.G.remove_edge("root", noun_name)
+
+            else:
+                ## create a relationship with the root node
+                if not self.G.has_edge("root", noun_name):
+                    self.G.add_edge("root", noun_name, rel_name="hierarchy")
+
             ## add verb to the doer node if it does not exists already
-            if verb_name not in self.G.nodes[doer_name]["verb"]:
-                self.G.nodes[doer_name]["verb"].append(verb_name)
-                    
-            ## Now find all nodes in a graph G where verb is applied but there is not relationship between them
-            ## do not create the self relationship with this node itself
-            for node in self.G.nodes:
+            if verb_name not in self.G.nodes[noun_name]["verb"] and not is_verb_aux:
+                self.G.nodes[noun_name]["verb"].append(verb_name)
 
-                ## Ignore the current doer node itself
-                if node == doer_name:
-                    continue
 
-                ## Check is verb is present in a node and verb_name is present in that verb
-                if "verb" in self.G.nodes[node] and verb_name in self.G.nodes[node]["verb"]:
+            if not is_verb_aux:
+                ## Now find all nodes in a graph G where verb is applied but there is not relationship between them
+                ## do not create the self relationship with this node itself
+                for node in self.G.nodes:
+
+                    ## Ignore the current doer node itself and any node of different type
+                    if node == noun_name or self.G.nodes[node].get("type") != self.G.nodes[noun_name].get("type"):
+                        continue
+
+                    ## Check is verb is present in a node and verb_name is present in that verb
+                    if "verb" in self.G.nodes[node] and verb_name in self.G.nodes[node]["verb"]:
                             
-                    ## Now take edges between two nodes
-                    edge_list = self.G.get_edge_data(doer_name, node) or {}
+                        ## Now take edges between two nodes
+                        edge_list = self.get_similarity_edges(noun_name, node)
         
-                    ## Now check if there is any edge between two nodes which has the same verb
-                    has_same_verb_edge = any(edge.get("verb") == verb_name for edge in edge_list.values())
+                        ## Now check if there is any edge between two nodes which has the same verb
+                        has_same_verb_edge = any(edge.get("verb") == verb_name for edge in edge_list.values())
         
-                    if not has_same_verb_edge:
-                        print(f"1. creating edge between {doer_name} and {node} for verb {verb_name}")
-                        self.G.add_edge(doer_name, node, verb = verb_name, dashes=True, arrows = "", rel_name = "similarity")
+                        if not has_same_verb_edge:
+                            print(f"1. creating edge between {noun_name} and {node} for verb {verb_name}")
+                            self.G.add_edge(noun_name, node, verb = verb_name, dashes=True, arrows = "", rel_name = "similarity")
 
 
-            
-    def add_receiver_to_kb(self, verb : Verb):
-        receivers = verb.get_receiver_list()
-                
-        ## Get list of receiver and receivers and collect them in a list
-        for receiver in receivers:
-            print(receiver.to_dict())
-            receiver_name = receiver.receiver["receiver"].text
-            # adjective = receiver.receiver["receiver"]["adjective"]
-            verb_name = verb.verb.lemma_
-        
-            ## Add receiver to the kb if it does not exists
-            if receiver_name not in self.G.nodes:
-                self.G.add_node(receiver_name, type="receiver", verb = [verb_name])
-                
-                ## connect the new receiver node to the root node
-                self.G.add_edge("root", receiver_name , rel_name = "hierarchy")
-                    
-            ## add verb to the receiver node if it does not exists already
-            if verb_name not in self.G.nodes[receiver_name]["verb"]:
-                self.G.nodes[receiver_name]["verb"].append(verb_name)
-                    
-            ## Now find all nodes in a graph G where verb is applied but there is not relationship between them
-            ## do not create the self relationship with this node itself
-            for node in self.G.nodes:
+    def get_similarity_edges(self, node1, node2):
 
-                ## Ignore the current doer node itself
-                if node == receiver_name:
-                    continue
+        ## any edge between node1 and node2 or node 2 to node 1
+        edge_list = self.G.get_edge_data(node1, node2) or {}
+        edge_list.update(self.G.get_edge_data(node2, node1) or {})
+        return edge_list
 
-                ## Check is verb is present in a node and verb_name is present in that verb
-                if "verb" in self.G.nodes[node] and verb_name in self.G.nodes[node]["verb"]:
-                            
-                    ## Now take similarity edges between two nodes
-                    edge_list = self.G.get_edge_data(receiver_name, node) or {}
-
-                    ## Now check if there is any similarity edge between two nodes which has the same verb
-
-                    has_same_verb_edge = any(edge.get("verb") == verb_name for edge in edge_list.values())
-        
-                    if not has_same_verb_edge:
-                        print(f"1. creating edge between {receiver_name} and {node} for verb {verb_name}")
-                        self.G.add_edge(receiver_name, node, verb = verb_name, dashes=True, arrows = "", rel_name = "similarity")
-        
-
-
+    
 
     def print(self):
         net = Network(
