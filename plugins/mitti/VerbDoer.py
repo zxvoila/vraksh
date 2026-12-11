@@ -6,16 +6,16 @@ from .NounAdjective import NounAdjective
 
 class VerbDoer:
 
-    def __init__(self, doers : dict):
-        self.doers = doers
+    def __init__(self, doer : dict):
+        self.doer = doer
 
     def to_dict(self):
-        self.doers["adjective"] = [adj.to_dict() for adj in self.get_adjective()]
-        return self.doers
+        self.doer["adjective"] = [adj.to_dict() for adj in self.get_adjective()]
+        return self.doer
 
 
     def get_adjective(self) -> list["NounAdjective"]:
-        return NounAdjective.scrap(self.doers["doer"])
+        return NounAdjective.scrap(self.doer["doer"])
         
 
     @staticmethod

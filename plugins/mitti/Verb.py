@@ -19,19 +19,19 @@ class Verb:
     def scrap(spacy_verb : spacy.tokens.Token):
         return Verb(spacy_verb)
 
-    def get_doer_list(self) -> list:
+    def get_doer_list(self) -> list[VerbDoer]:
         return VerbDoer.scrap(self.verb)
 
-    def get_receiver_list(self) -> list:
+    def get_receiver_list(self) -> list[VerbReceiver]:
         return VerbReceiver.scrap(self.verb)
 
-    def get_location(self) -> dict:
+    def get_location(self) -> VerbLocation:
         return VerbLocation.scrap(self.verb)
 
-    def get_adverb_list(self) -> list:
+    def get_adverb_list(self) -> list[VerbAdverb]:
         return VerbAdverb.scrap(self.verb)
 
-    def get_temporal(self) -> dict:
+    def get_temporal(self) -> VerbTemporal:
         return VerbTemporal.scrap(self.verb)
 
 

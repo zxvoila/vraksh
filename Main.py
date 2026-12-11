@@ -8,6 +8,6 @@ warnings.simplefilter('ignore', FutureWarning)
 
 mitti = MittiPlugin()
 # story = "Ram eats fruits. Ram drinks water, Shyam eats fruits. Sita drinks juice. Sita eats dinner"
-story = "Ram eats. Shyam eats. Sita Drinks. Ram drinks. Ram runs. Sita runs"
+story = "Ram eats fruits. Shyam eats dinner. Sita Drinks juice. Ram drinks juice. Ram runs. Sita runs. Amit learns books. Ram learns"
 document : Document = mitti.index(story)
 
