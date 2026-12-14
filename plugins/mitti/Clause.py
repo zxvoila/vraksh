@@ -19,7 +19,13 @@ from .VerbReceiver import VerbReceiver
 class Clause:
 
     def __init__(self, clause :dict):
-        self.clause = clause
+        self.clause_id = clause["clause_id"]
+        self.semantic_clause_type = clause["semantic_clause_type"]
+        self.clause_text = clause["clause_text"]
+        self.clause_main_verb_text = clause["clause_main_verb_text"]
+        self.spacy_token_clause_main_verb = clause["spacy_token_clause_main_verb"]
+        self.spacy_clause_type = clause["spacy_clause_type"]
+        self.parent_clause_id = clause["parent_clause_id"]
 
     @staticmethod
     def scrap(sentence : spacy.tokens.Doc) -> list["Clause"]:
@@ -28,34 +34,33 @@ class Clause:
         return data
     
     def get_clause_id(self):
-        return self.clause["clause_id"]
+        return self.clause_id
     
-    def get_clause_str(self):
-        return self.clause["clause_str"]
+    def get_clause_text(self):
+        return self.clause_text
 
     def get_semantic_clause_type(self):
-        return self.clause.get("semantic_clause_type")
+        return self.semantic_clause_type
 
     def get_parent_clause_id(self):
-        return self.clause.get("parent_clause_id")
+        return self.parent_clause_id
     
-    def get_verb_from_clause(self):
-        return self.clause.get("spacy_token")
+    def get_verb_from_clause(self) -> spacy.tokens.Token:
+        return self.spacy_token_clause_main_verb
 
-    def get_verb(self):
-        return Verb.scrap(self.clause.get("spacy_token"))
+    def get_verb(self) -> Verb:
+        return Verb.scrap(self.spacy_token_clause_main_verb)
 
     def is_main_clause(self):
-        return self.clause.get("parent_clause_id") is None
+        return self.parent_clause_id is None
 
     def to_dict(self):
         return {
             "clause_id": self.get_clause_id(),
-            "clause_str": self.get_clause_str(),
+            "clause_text": self.get_clause_text(),
             "semantic_clause_type": self.get_semantic_clause_type(),
             "parent_clause_id": self.get_parent_clause_id(),
-            "spacy_token": self.get_verb_from_clause(),
-            "verb": self.get_verb().to_dict() if self.get_verb_from_clause() else None
+            "clause_main_verb": self.get_verb().to_dict() if self.get_verb_from_clause() else None
         }
 
     @staticmethod
@@ -152,10 +157,9 @@ class Clause:
         return {
             "clause_id": verb.i,
             "semantic_clause_type": "",
-            "clause_str": clause,
-            "verb": verb.text,
-            "spacy_token": verb,
-            "spacy_token_id": verb.i,
+            "clause_text": clause,
+            "clause_main_verb_text": verb.text,
+            "spacy_token_clause_main_verb": verb,
             "spacy_clause_type": "",
             "parent_clause_id": None
         }

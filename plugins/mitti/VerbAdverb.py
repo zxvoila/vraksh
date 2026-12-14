@@ -8,7 +8,7 @@ class VerbAdverb:
     
     def to_dict(self):
         return {
-            "adverb": self.adverb
+            "adverb_text": self.adverb.text
         }
     
     @staticmethod

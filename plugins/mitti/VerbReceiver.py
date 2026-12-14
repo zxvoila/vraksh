@@ -7,14 +7,21 @@ from .NounAdjective import NounAdjective
 class VerbReceiver:
 
     def __init__(self, receiver: dict):
-        self.receiver = receiver
+        self.spacy_token_receiver = receiver["spacy_token_receiver"]
+        self.receiver_text = receiver["receiver_text"]
+        self.receiver_type = receiver["receiver_type"]
+        self.cc = receiver["cc"]
 
     def to_dict(self):
-        self.receiver["adjective_list"] = [adj.to_dict() for adj in self.get_adjective()]
-        return self.receiver
+        dict = {}
+        dict["receiver_text"] = self.receiver_text
+        dict["receiver_type"] = self.receiver_type
+        dict["cc"] = self.cc.text if self.cc else None
+        dict["adjective_list"] = [adj.to_dict() for adj in self.get_adjective()]
+        return dict
 
     def get_adjective(self) -> list[NounAdjective]:
-        return NounAdjective.scrap(self.receiver["receiver"])
+        return NounAdjective.scrap(self.spacy_token_receiver)
 
     @staticmethod
     def scrap(verb : spacy.tokens.Token) -> list:
@@ -22,8 +29,9 @@ class VerbReceiver:
         receiver = next((child for child in verb.children if child.dep_ in ("dobj", "obj", "dative", "iobj")), None)
         if receiver is not None:
             receiver_data.append(VerbReceiver({
-                "receiver": receiver,
-                "type": "main",
+                "spacy_token_receiver": receiver,
+                "receiver_text": receiver.text,
+                "receiver_type": "main",
                 "cc": None,
             }))
             
@@ -41,8 +49,9 @@ class VerbReceiver:
             )
             if receiver_cc is not None and receiver_cc.text.lower() in ("and", "or", "but"):
                 receiver_data.append(VerbReceiver({
-                    "receiver": receiver_child,
-                    "type": "conj",
+                    "spacy_token_receiver": receiver_child,
+                    "receiver_text": receiver_child.text,
+                    "receiver_type": "conj",
                     "cc": receiver_cc,
                 })) 
 

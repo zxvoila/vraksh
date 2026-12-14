@@ -2,12 +2,13 @@ import spacy
 class NounAdjective:
 
     def __init__(self, adjective : dict):
-        self.adjective = adjective["adjective"]
+        self.spacy_token_adjective = adjective["spacy_token_adjective"]
+        self.adjective_text = adjective["spacy_token_adjective"].text
         self.type = adjective["type"]
 
     def to_dict(self):
         return {
-            "text": self.adjective.text,
+            "adjective_text": self.adjective_text,
             "type": self.type,
         }
     
@@ -21,9 +22,9 @@ class NounAdjective:
         if noun.head.pos_ == "AUX":
             for child in noun.head.children:
                 if child.dep_ == "acomp":
-                    adjective_list.append(NounAdjective({"adjective": child , "type": "acomp"}))
+                    adjective_list.append(NounAdjective({"spacy_token_adjective": child , "type": "acomp"}))
         adjective_list.extend([
-            NounAdjective({"adjective": child , "type": "amod"})
+            NounAdjective({"spacy_token_adjective": child , "type": "amod"})
             for child in noun.children
             if child.dep_ == "amod" and child.head == noun
         ])

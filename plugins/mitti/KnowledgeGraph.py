@@ -8,9 +8,9 @@ from pyvis.network import Network
 import networkx as nx
 from zmq import has
 
-from ..Document import Document
-from ..VerbDoer import VerbDoer
-from ..Verb import Verb
+from .Document import Document
+from .VerbDoer import VerbDoer
+from .Verb import Verb
 
 
 class KnowledgeGraph:
@@ -21,11 +21,11 @@ class KnowledgeGraph:
         ## Add a node with name root
         self.G.add_node("root", type="root")
 
-    def add_document(self, document: Document):
+    def index(self, document: Document):
 
         for sentence in document.get_sentence_list():
             for c in sentence.get_clause_list():
-                print(f"for clause {c.get_clause_str()}")
+                print(f"for clause {c.get_clause_text()}")
                 verb = c.get_verb()
                 self.add_noun_to_kb(verb)
                 
@@ -40,38 +40,44 @@ class KnowledgeGraph:
                 
         ## Get list of doers and receivers and collect them in a list
         for noun in nouns:
+            is_doer = False
+            is_receiver = False
+            if hasattr(noun, "doer_text"):
+                is_doer = True
+            else:
+                is_receiver = True
+
             print(noun.to_dict())
 
             ## Get the list of adjectives associated with this doer or receiver where type is acomp
-            if hasattr(noun, "doer") and noun.doer is not None:
-                noun_acomp_adjective_list = [adj for adj in noun.doer["adjective_list"] if adj["type"] == "acomp"]
-                is_doer = True
-            else:
-                noun_acomp_adjective_list = [adj for adj in noun.receiver["adjective_list"] if adj["type"] == "acomp"]
-                is_receiver = True
+            noun_acomp_adjective_list = [adj for adj in noun.get_adjective() if adj.type == "acomp"]
+            noun_amod_adjective_list = [adj for adj in noun.get_adjective() if adj.type == "amod"]
 
-            ## Get the list of adjectives associated with this doer or receiver where type is amod
-            if hasattr(noun, "doer") and noun.doer is not None:
-                noun_amod_adjective_list = [adj for adj in noun.doer["adjective_list"] if adj["type"] == "amod"]
-                is_doer = True
-            else:
-                noun_amod_adjective_list = [adj for adj in noun.receiver["adjective_list"] if adj["type"] == "amod"]
-                is_receiver = True
 
-            noun_name = noun.doer["doer"].text if hasattr(noun, "doer") and noun.doer is not None else noun.receiver["receiver"].text
-            # adjective = doer.doer["doer"]["adjective"]
-            verb_name = verb.verb.lemma_
+            noun_name = None
+            
+            if is_doer:
+                noun_name = noun.doer_text
+
+            else:
+                noun_name = noun.receiver_text
+
+
+            verb_name = verb.spacy_token_verb.lemma_
         
             ## Add doer to the kb if it does not exists
-            if noun_name not in self.G.nodes:
-                self.G.add_node(noun_name, type="doer" if hasattr(noun, "doer") and noun.doer is not None else "receiver", verb = [verb_name] if not is_verb_aux else [])
+            if is_doer:
+                self.G.add_node(noun_name, type="doer", verb = [verb_name] if not is_verb_aux else [], shape = "circle", color="orange")
 
             ## Check if verb is aux 
+            if is_receiver:
+                self.G.add_node(noun_name, type="receiver", verb = [verb_name] if not is_verb_aux else [], shape = "square", color="green")
+
             if noun_acomp_adjective_list:
 
                 ## Get adjective of this doer where type is acomp
                 for adj in noun_acomp_adjective_list:
-                    adj_name = adj["text"]
+                    adj_name = adj.adjective_text
                     if adj_name not in self.G.nodes:
                         self.G.add_node(adj_name, type="group")
 

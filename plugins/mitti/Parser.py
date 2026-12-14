@@ -40,8 +40,8 @@ logging.basicConfig(
 )
 
 
-class Indexer:
+class Parser:
 
-    def index(self, doc_str):
+    def parse(self, doc_str):
         document = Document(doc_str)
         return document

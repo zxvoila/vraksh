@@ -7,15 +7,22 @@ from .NounAdjective import NounAdjective
 class VerbDoer:
 
     def __init__(self, doer : dict):
-        self.doer = doer
+        self.spacy_token_doer = doer["spacy_token_doer"]
+        self.doer_text = doer["spacy_token_doer"].text
+        self.doer_type = doer["doer_type"]
+        self.cc = doer["cc"]
 
     def to_dict(self):
-        self.doer["adjective_list"] = [adj.to_dict() for adj in self.get_adjective()]
-        return self.doer
+        dict = {}
+        dict["doer_text"] = self.doer_text
+        dict["doer_type"] = self.doer_type
+        dict["cc"] = self.cc.text if self.cc else None
+        dict["adjective_list"] = [adj.to_dict() for adj in self.get_adjective()]
+        return dict
 
 
     def get_adjective(self) -> list["NounAdjective"]:
-        return NounAdjective.scrap(self.doer["doer"])
+        return NounAdjective.scrap(self.spacy_token_doer)
         
 
     @staticmethod
@@ -28,8 +35,9 @@ class VerbDoer:
 
         if doer:
             main_doer = {
-                "doer": doer,
-                "type": "main",
+                "doer_text": doer.text,
+                "spacy_token_doer": doer,
+                "doer_type": "main",
                 "cc": None,
             }
 
@@ -45,8 +53,9 @@ class VerbDoer:
             )
             if doer is not None:
                 doer_data.append(VerbDoer({
-                    "doer": doer,
-                    "type": "main",
+                    "doer_text": doer.text,
+                    "spacy_token_doer": doer,
+                    "doer_type": "main",
                     "cc": None,
                 }))
 
@@ -67,8 +76,9 @@ class VerbDoer:
 
             if doer_cc is not None and doer_cc.text.lower() in ("and", "or", "but"):
                 doer_data.append(VerbDoer({
-                    "doer": doer_child,
-                    "type": "conj",
+                    "doer_text": doer_child.text,
+                    "spacy_token_doer": doer_child,
+                    "doer_type": "conj",
                     "cc": doer_cc,
                 }))
 

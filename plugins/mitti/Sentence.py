@@ -17,7 +17,8 @@ from .Clause import Clause
 class Sentence:
 
     def __init__(self, sentence :spacy.tokens.Span):
-        self.sentence = sentence
+        self.spacy_token_sentence = sentence
+        self.sentence_text = sentence.text
 
 
     @staticmethod
@@ -27,11 +28,11 @@ class Sentence:
         return [Sentence(sentence) for sentence in doc.sents if sentence.text.strip() != ""]   
 
     
-    def get_clause_list(self) -> list:
-        return Clause.scrap(self.sentence)
+    def get_clause_list(self) -> list[Clause]:
+        return Clause.scrap(self.spacy_token_sentence)
 
     def to_dict(self):
         return {
-            "sentence_str": self.sentence.text,
+            "sentence_text": self.sentence_text,
             "clause_list": [clause.to_dict() for clause in self.get_clause_list()]
         }

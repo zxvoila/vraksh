@@ -11,8 +11,8 @@ import networkx as nx
 import uuid
 import matplotlib.pyplot as plt
 
-from .lib.KnowledgeGraph import KnowledgeGraph
-from .Indexer import Indexer
+from .KnowledgeGraph import KnowledgeGraph
+from .Parser import Parser
 from .Finder import Finder
 
 from .VerbAdverb import VerbAdverb
@@ -25,11 +25,6 @@ from .VerbReceiver import VerbReceiver
 from .VerbLocation import VerbLocation
 from .VerbTemporal import VerbTemporal
 from .NounAdjective import NounAdjective
-
-
-from tinydb import TinyDB, where
-db = TinyDB('mitti_plugin_db.json')
-db.truncate()
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 LOG_FILE = SCRIPT_DIR / "app.log"
@@ -46,13 +41,24 @@ logging.basicConfig(
 class MittiPlugin:
 
     def __init__(self):
-        self.G = nx.MultiGraph()
+        pass
 
+    def parse(self, doc_str):
+        return Parser().parse(doc_str)
+    
     def index(self, doc_str):
 
-        document =  Indexer().index(doc_str)
+        self.document =  Parser().parse(doc_str)
         kb = KnowledgeGraph()
-        kb.add_document(document)
+        kb.index(self.document)
         kb.print()
 
-        
+
+    def find(self, doc_str):
+        doc = Parser().parse(doc_str)
+        finder = Finder(self.document, doc)
+        return finder.dissect_clause()
+
+    def index_and_find(self, index_document, find_document):
+        self.index(index_document)
+        return self.find(find_document)
