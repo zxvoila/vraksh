@@ -40,7 +40,7 @@ logging.basicConfig(
 )
 
 
-class Parser:
+class DocumentParser:
 
     def parse(self, doc_str):
         document = Document(doc_str)

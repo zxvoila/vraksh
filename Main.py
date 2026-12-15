@@ -71,7 +71,7 @@ They received invitations from universities to give lectures about archaeology a
 On many occasions, they traveled to different cities and shared their story with enthusiastic audiences.
 
 """
-document = mitti.index_and_find(story, "Journalists interviewed")
+document = mitti.index_and_find(story, "placed the coins")
 
 print("SUGGESTIONS are \n")
 print(document)

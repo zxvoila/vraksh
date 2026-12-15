@@ -13,7 +13,7 @@ from .VerbDoer import VerbDoer
 from .Verb import Verb
 
 
-class KnowledgeGraph:
+class WordRelationship:
 
     def __init__(self):
         self.G = nx.MultiDiGraph()

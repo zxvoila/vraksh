@@ -11,8 +11,8 @@ import networkx as nx
 import uuid
 import matplotlib.pyplot as plt
 
-from .KnowledgeGraph import KnowledgeGraph
-from .Parser import Parser
+from .WordRelationship import WordRelationship
+from .DocumentParser import DocumentParser
 from .Finder import Finder
 
 from .VerbAdverb import VerbAdverb
@@ -41,24 +41,27 @@ logging.basicConfig(
 class MittiPlugin:
 
     def __init__(self):
-        pass
+        self.kb = {"knowledge_document" : [], "word_relationship": None}
 
     def parse(self, doc_str):
-        return Parser().parse(doc_str)
+        return DocumentParser().parse(doc_str)
     
     def index(self, doc_str):
+        parsed_document = DocumentParser().parse(doc_str)
+        self.kb["knowledge_document"].append(parsed_document)
+        self.kb["word_relationship"] = WordRelationship()
+        self.kb["word_relationship"].index(parsed_document)
 
-        self.document =  Parser().parse(doc_str)
-        kb = KnowledgeGraph()
-        kb.index(self.document)
-        kb.print()
+    def _find(self, find_doc_str):
+
+        if not self.kb.get("knowledge_document"):
+            raise ValueError("No document has been indexed yet.")
+        
+        doc = DocumentParser().parse(find_doc_str)
+        finder = Finder(self.kb["knowledge_document"], doc)
+        return finder.suggest()
 
 
-    def find(self, doc_str):
-        doc = Parser().parse(doc_str)
-        finder = Finder(self.document, doc)
-        return finder.dissect_clause()
-
-    def index_and_find(self, index_document, find_document):
-        self.index(index_document)
-        return self.find(find_document)
+    def index_and_find(self, knowledge_document, find_document):
+        self.index(knowledge_document)
+        return self._find(find_document)

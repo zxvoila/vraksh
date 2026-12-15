@@ -66,19 +66,25 @@ class Clause:
     @staticmethod
     def _extract_clause_from_sentence(sentence, data: list["Clause"]) -> None:
 
-        root_verb = Clause._get_root_verb(sentence)
-        main_verb_clause = Clause.prepare_clause_for_verb(root_verb)
+        verb = Clause._get_root_verb(sentence) or Clause._get_fallback_verb(sentence)
+        main_verb_clause = Clause.prepare_clause_for_verb(verb)
         main_verb_clause["parent_clause_id"] = None
         data.append(Clause(main_verb_clause))
 
-        Clause._extract_clause_from_verb(root_verb, data)
+        Clause._extract_clause_from_verb(verb, data)
 
     @staticmethod
     def _get_root_verb(sentence):
 
         ## Get root verb from sentence 
-        return next((token for token in sentence if token.dep_ == "ROOT" and token.pos_ in ("VERB", "AUX")), None)
+        root_verb = next((token for token in sentence if token.dep_ == "ROOT" and token.pos_ in ("VERB", "AUX")), None)
+        return root_verb
+    
 
+    @staticmethod
+    def _get_fallback_verb(sentence):
+        return next((token for token in sentence if token.pos_ in ("VERB", "AUX")), None)
+    
     @staticmethod
     def _extract_clause_from_verb(verb, data: list["Clause"]) -> None:
 
