@@ -25,7 +25,7 @@ class WordRelationship:
 
         for sentence in document.get_sentence_list():
             for c in sentence.get_clause_list():
-                print(f"for clause {c.get_clause_text()}")
+                print(f"for clause {c.clause_text}")
                 verb = c.get_verb()
                 self.add_noun_to_kb(verb)
                 

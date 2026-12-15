@@ -51,6 +51,8 @@ class Clause:
             "clause_root" : self.clause_root,
             "clause_text": self.clause_text,
             "clause_root_text" : self.clause_root_text,
+
+            ## We do not have to pass spacy token in serialization 
             # "spacy_token_clause_root" : self.spacy_token_clause_root,
             "spacy_clause_type": self.spacy_clause_type,
             "parent_clause_id": self.parent_clause_id,

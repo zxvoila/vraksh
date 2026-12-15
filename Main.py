@@ -71,8 +71,15 @@ They received invitations from universities to give lectures about archaeology a
 On many occasions, they traveled to different cities and shared their story with enthusiastic audiences.
 
 """
-document = mitti.parse(story)
-s = json.dumps(document.to_dict(), indent=4)
-## Write s to a file
-with open("output.json", "w") as f:
-    f.write(s)
+
+# story = "Amit at 10:00 AM"
+
+document = mitti.index_and_find(story, "Bob")
+print(document)
+
+
+
+# s = json.dumps(document.to_dict(), indent=4)
+# ## Write s to a file
+# with open("output.json", "w") as f:
+#     f.write(s)
