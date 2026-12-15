@@ -20,8 +20,7 @@ from .Document import Document
 from .Sentence import Sentence
 from .Clause import Clause
 from .Verb import Verb
-from .VerbDoer import VerbDoer
-from .VerbReceiver import VerbReceiver
+from .Noun import Noun
 from .Location import Location
 from .Temporal import Temporal
 from .NounAdjective import NounAdjective

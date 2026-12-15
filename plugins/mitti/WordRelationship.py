@@ -9,8 +9,8 @@ import networkx as nx
 from zmq import has
 
 from .Document import Document
-from .VerbDoer import VerbDoer
 from .Verb import Verb
+from .Clause import Clause
 
 
 class WordRelationship:
@@ -24,25 +24,40 @@ class WordRelationship:
     def index(self, document: Document):
 
         for sentence in document.get_sentence_list():
-            for c in sentence.get_clause_list():
-                print(f"for clause {c.clause_text}")
-                verb = c.get_verb()
-                self.add_noun_to_kb(verb)
+            for clause in sentence.get_clause_list():
+                print(f"for clause {clause.clause_text}")
+                verb = clause.get_verb()
+
+                if not verb:
+                    continue
+
+                self.add_noun_to_kb(clause, verb)
                 
 
-    def add_noun_to_kb(self, verb : Verb):
+    def add_noun_to_kb(self, clause : Clause, verb : Verb):
 
         is_verb_aux = verb.is_aux_verb()
-        doers = verb.get_doer_list()
-        receivers = verb.get_receiver_list()
-        nouns = doers + receivers
+
+        noun_list = []
+        doer = clause.get_verb_doer()
+        receiver = clause.get_verb_receiver()
+
+        if doer:
+            noun_list.append(doer)
+        else: 
+            print(f"for clause {clause.clause_text}, doer not found")
+
+        if receiver:
+            noun_list.append(receiver)
+        else:
+            print(f"for clause {clause.clause_text}, receiver not found")
 
                 
         ## Get list of doers and receivers and collect them in a list
-        for noun in nouns:
+        for noun in noun_list:
             is_doer = False
             is_receiver = False
-            if hasattr(noun, "doer_text"):
+            if hasattr(noun.context_attributes, "doer"):
                 is_doer = True
             else:
                 is_receiver = True
@@ -52,16 +67,8 @@ class WordRelationship:
             ## Get the list of adjectives associated with this doer or receiver where type is acomp
             noun_acomp_adjective_list = [adj for adj in noun.get_adjective() if adj.type == "acomp"]
             noun_amod_adjective_list = [adj for adj in noun.get_adjective() if adj.type == "amod"]
-
-
-            noun_name = None
             
-            if is_doer:
-                noun_name = noun.doer_text
-
-            else:
-                noun_name = noun.receiver_text
-
+            noun_name = noun.noun_text
 
             verb_name = verb.spacy_token_verb.lemma_
         

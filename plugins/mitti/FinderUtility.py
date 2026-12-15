@@ -1,14 +1,13 @@
 
 from .Verb import Verb
-from .VerbDoer import VerbDoer
 from .Document import Document
-from .VerbReceiver import VerbReceiver
+from .Noun import Noun
 
 class FinderUtility:
 
 
     @staticmethod
-    def is_doer_present_in_kb(kb_document_list: list[Document], doer: VerbDoer):
+    def is_doer_present_in_kb(kb_document_list: list[Document], doer: Noun):
         return bool(FinderUtility.find_verb_list_by_doer(kb_document_list, doer))
 
 
@@ -18,16 +17,21 @@ class FinderUtility:
 
 
     @staticmethod
-    def find_verb_list_by_doer(kb_document_list: list[Document], doer: VerbDoer):
+    def find_verb_list_by_doer(kb_document_list: list[Document], doer: Noun):
 
         verb_list_by_doer = []
         for kb_document in kb_document_list:
             for sentence in kb_document.get_sentence_list():
                 for clause in sentence.get_clause_list():
                     clause_main_verb = clause.get_verb()
-                    for verb_doer in clause_main_verb.get_doer_list():
-                        if doer.doer_text == verb_doer.doer_text:
-                            verb_list_by_doer.append(clause_main_verb)
+                    if not clause_main_verb:
+                        continue
+                    verb_doer = clause.get_verb_doer()
+                    if not verb_doer:
+                        continue
+                    if doer.noun_text == verb_doer.noun_text:
+                        verb_list_by_doer.append(clause_main_verb)
+
         return verb_list_by_doer
 
     @staticmethod
@@ -38,27 +42,35 @@ class FinderUtility:
             for sentence in kb_document.get_sentence_list():
                 for clause in sentence.get_clause_list():
                     clause_main_verb = clause.get_verb()
+
+                    if not clause_main_verb:
+                        continue
                     if clause_main_verb.verb_text == verb.verb_text:
-                        doer_list_by_verb.extend(clause_main_verb.get_doer_list())
+                        verb_doer = clause.get_verb_doer()
+                        if not verb_doer:
+                            continue
+                        doer_list_by_verb.append(verb_doer)
         return doer_list_by_verb
 
 
     @staticmethod
-    def is_doer_performed_verb(kb_document_list: list[Document], doer: VerbDoer, verb: Verb):
+    def is_doer_performed_verb(kb_document_list: list[Document], doer: Noun, verb: Verb):
         receiver = FinderUtility.find_receiver_by_doer_and_verb(kb_document_list, doer, verb)
         return receiver is not None
 
     @staticmethod
-    def find_receiver_by_doer_and_verb(kb_document_list : list[Document], doer: VerbDoer, verb: Verb):
+    def find_receiver_by_doer_and_verb(kb_document_list : list[Document], doer: Noun, verb: Verb):
 
         for kb_document in kb_document_list:
             for sentence in kb_document.get_sentence_list():
                 for clause in sentence.get_clause_list():
                     clause_main_verb = clause.get_verb()
+                    if not clause_main_verb:
+                        continue
                     if clause_main_verb.verb_text == verb.verb_text:
-                        for verb_doer in clause_main_verb.get_doer_list():
-                            if verb_doer.doer_text == doer.doer_text:
-                                receiver_list = clause_main_verb.get_receiver_list()
-                                if receiver_list:
-                                    return receiver_list
-        return []   
+                        verb_doer = clause.get_verb_doer()
+                        if verb_doer and verb_doer.noun_text == doer.noun_text:
+                            receiver = clause.get_verb_receiver()
+                            if receiver:
+                                return receiver
+        return None
