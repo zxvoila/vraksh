@@ -30,7 +30,7 @@ class Clause:
         self.spacy_clause_type = clause["spacy_clause_type"]
         self.parent_clause_id = clause["parent_clause_id"]
         self.clause_location = clause["clause_location"]
-        self.clause_time = clause["clause_time"]
+        self.clause_temporal = clause["clause_temporal"]
 
     @staticmethod
     def scrap(sentence : spacy.tokens.Doc) -> list["Clause"]:
@@ -43,19 +43,19 @@ class Clause:
         if self.spacy_token_clause_root.pos_ not in ("VERB", "AUX"):
             return None
         
-        return Verb.scrap(self.spacy_token_clause_root)
+        return Verb.scrap(self.clause_id, self.spacy_token_clause_root)
 
     def get_verb_doer(self):
 
         if self.clause_root == "verb":
             spacy_token_verb = self.spacy_token_clause_root
-            return Clause.scrap_verb_doer(spacy_token_verb)
+            return Clause.scrap_verb_doer(self.clause_id, spacy_token_verb)
         else:
             return None
 
         
     @staticmethod
-    def scrap_verb_doer(verb : spacy.tokens.Token) -> "Noun":
+    def scrap_verb_doer(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
         
             ## get child which has nsubj 
             doer = next((child for child in verb.children if child.dep_ == "nsubj"), None)
@@ -66,7 +66,7 @@ class Clause:
                     "context_attributes" : {"doer" : "main" , "cc" : None}
                 }
 
-                return Noun(main_doer)
+                return Noun(clause_id, main_doer)
 
 
             ## If doer is none then check if verb is sub ordinate i.e conj or xcomp then inherit the doer from the parent verb
@@ -77,7 +77,7 @@ class Clause:
                     None,
                 )
                 if doer is not None:
-                    return Noun({
+                    return Noun(clause_id, {
                         "spacy_token_noun": doer,
                         "context_attributes" : {"doer" : "main" , "cc" : None}
                     })
@@ -98,7 +98,7 @@ class Clause:
                 )
 
                 if doer_cc is not None and doer_cc.text.lower() in ("and", "or", "but"):
-                    return Noun({
+                    return Noun(clause_id, {
                         "spacy_token_noun": doer_child,
                         "context_attributes" : {"doer" : "conj" , "cc" : doer_cc}
                     })
@@ -113,16 +113,24 @@ class Clause:
 
         if self.clause_root == "verb":
             spacy_token_verb = self.spacy_token_clause_root
-            return Clause.scrap_verb_receiver(spacy_token_verb)
+            return Clause.scrap_verb_receiver(self.clause_id, spacy_token_verb)
         
 
 
     @staticmethod
-    def scrap_verb_receiver(verb : spacy.tokens.Token) -> "Noun":
+    def scrap_verb_receiver(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
+        receiver = next((child for child in verb.children if child.dep_ == "dobj"), None)
+        if receiver:
+            return Noun(clause_id, {
+                "spacy_token_noun": receiver,
+                "context_attributes" : {"receiver" : "main" , "cc" : None}
+            })
+        return None
+    def scrap_verb_receiver(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
         
         receiver = next((child for child in verb.children if child.dep_ in ("dobj", "obj", "dative", "iobj")), None)
         if receiver is not None:
-            return Noun({
+            return Noun(clause_id, {
                 "spacy_token_noun": receiver,
                 "context_attributes" : {"receiver_type" : "main", "cc" : None}
             })
@@ -140,7 +148,7 @@ class Clause:
                 None,
             )
             if receiver_cc is not None and receiver_cc.text.lower() in ("and", "or", "but"):
-                return Noun({
+                return Noun(clause_id, {
                     "spacy_token_noun": receiver_child,
                     "context_attributes" : {"receiver_type" : "conj", "cc" : receiver_cc}
                 }) 
@@ -156,7 +164,7 @@ class Clause:
         ## Traverse all tokens of the clause and find tokens which are NOUN or PROPN
         for token in self.spacy_token_clause_root.subtree:
             if token.pos_ in ("NOUN", "PROPN"):
-                list_of_nouns.append(Noun({
+                list_of_nouns.append(Noun(self.clause_id, {
                     "spacy_token_noun": token,
                     "context_attributes": {"noun_type": "main", "cc": None}
                 }))
@@ -177,7 +185,7 @@ class Clause:
             "spacy_clause_type": self.spacy_clause_type,
             "parent_clause_id": self.parent_clause_id,
             "clause_location": self.clause_location.to_dict() if self.clause_location else None,
-            "clause_time": self.clause_time.to_dict() if self.clause_time else None,
+            "clause_temporal": self.clause_temporal.to_dict() if self.clause_temporal else None,
             "clause_main_verb": self.get_verb().to_dict() if self.clause_root is "verb" else None,
             "clause_verb_doer" : self.get_verb_doer().to_dict() if self.clause_root is "verb" and self.get_verb_doer() else None,
             "clause_verb_receiver" : self.get_verb_receiver().to_dict() if self.clause_root is "verb" and self.get_verb_receiver()else None,
@@ -310,7 +318,7 @@ class Clause:
         clause_location = Location.scrap(verb)
         
         ## Now find time 
-        clause_time = Temporal.scrap(verb)
+        clause_temporal = Temporal.scrap(verb)
         
         return {
             "clause_id": verb.i,
@@ -321,7 +329,7 @@ class Clause:
             "spacy_clause_type": "",
             "parent_clause_id": None,
             "clause_location": clause_location,
-            "clause_time": clause_time
+            "clause_temporal": clause_temporal
         }
 
 
@@ -336,7 +344,7 @@ class Clause:
         clause_location = Location.scrap(noun)
 
         ## Now find time 
-        clause_time = Temporal.scrap(noun)
+        clause_temporal = Temporal.scrap(noun)
         
     
         return {
@@ -348,7 +356,7 @@ class Clause:
             "spacy_clause_type": "",
             "parent_clause_id": None,
             "clause_location": clause_location,
-            "clause_time" : clause_time
+            "clause_temporal" : clause_temporal
         }
     
 

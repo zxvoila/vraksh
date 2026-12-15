@@ -74,13 +74,13 @@ On many occasions, they traveled to different cities and shared their story with
 
 # story = "Amit at 10:00 AM"
 
-document = mitti.index_and_find(story, "Bob rushed")
+document = mitti.index_and_find(story, "they received")
 
 print("## SUGGESTIONS ARE ")
 print(document)
 
 
-
+# document = mitti.parse(story)
 # s = json.dumps(document.to_dict(), indent=4)
 # ## Write s to a file
 # with open("output.json", "w") as f:

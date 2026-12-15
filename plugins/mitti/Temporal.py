@@ -21,12 +21,12 @@ class Temporal:
 
 
     def __init__(self, temporal: str):
-        self.temporal = temporal
+        self.text = temporal
 
 
     def to_dict(self):
         return {
-            "temporal": self.temporal
+            "text": self.text
         }
     
     @staticmethod

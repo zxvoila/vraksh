@@ -20,11 +20,11 @@ PREPOSITION_LIST_ALL = PREPOSITION_LIST_TIME + PREPOSITION_LIST_LOCATION
 class Location:
 
     def __init__(self, location: str):
-        self.location = location
+        self.text = location
 
     def to_dict(self):
         return {
-            "location": self.location
+            "text": self.text
         }
 
     @staticmethod
@@ -46,7 +46,6 @@ class Location:
             pobj = next((child for child in prep_token.children if child.dep_ == "pobj"), None)
             if pobj is None:
                 continue
-        
             ## Check if pobj is related to time     
             if pobj.ent_type_ in ("TIME", "DATE") or pobj.text.lower() in LIST_TIME_NOUN:
                 non_location_token_list.append(prep_token)

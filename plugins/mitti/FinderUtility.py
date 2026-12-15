@@ -1,4 +1,6 @@
 
+from .Clause import Clause
+
 from .Verb import Verb
 from .Document import Document
 from .Noun import Noun
@@ -6,19 +8,16 @@ from .Noun import Noun
 class FinderUtility:
 
 
-    @staticmethod
-    def is_doer_present_in_kb(kb_document_list: list[Document], doer: Noun):
-        return bool(FinderUtility.find_verb_list_by_doer(kb_document_list, doer))
-
-
-    @staticmethod
-    def is_verb_present_in_kb(kb_document_list: list[Document], verb: Verb):
-        return bool(FinderUtility.find_doer_list_by_verb(kb_document_list, verb))
-
+    def find_clause_by_id(kb_document_list: list[Document], clause_id: str) -> "Clause":
+        for kb_document in kb_document_list:
+            for sentence in kb_document.get_sentence_list():
+                for clause in sentence.get_clause_list():
+                    if clause.clause_id == clause_id:
+                        return clause
+        return None
 
     @staticmethod
-    def find_verb_list_by_doer(kb_document_list: list[Document], doer: Noun):
-
+    def find_verb_list_by_noun(kb_document_list: list[Document], doer: Noun):
         verb_list_by_doer = []
         for kb_document in kb_document_list:
             for sentence in kb_document.get_sentence_list():
@@ -51,16 +50,11 @@ class FinderUtility:
                             continue
                         doer_list_by_verb.append(verb_doer)
         return doer_list_by_verb
-
-
-    @staticmethod
-    def is_doer_performed_verb(kb_document_list: list[Document], doer: Noun, verb: Verb):
-        receiver = FinderUtility.find_receiver_by_doer_and_verb(kb_document_list, doer, verb)
-        return receiver is not None
+    
 
     @staticmethod
-    def find_receiver_by_doer_and_verb(kb_document_list : list[Document], doer: Noun, verb: Verb):
-
+    def find_receiver_list_by_doer_and_verb(kb_document_list : list[Document], doer: Noun, verb: Verb):
+        receiver_list = []
         for kb_document in kb_document_list:
             for sentence in kb_document.get_sentence_list():
                 for clause in sentence.get_clause_list():
@@ -72,5 +66,5 @@ class FinderUtility:
                         if verb_doer and verb_doer.noun_text == doer.noun_text:
                             receiver = clause.get_verb_receiver()
                             if receiver:
-                                return receiver
-        return None
+                                receiver_list.append(receiver)
+        return receiver_list if receiver_list else None

@@ -10,14 +10,15 @@ from .Location import Location
 
 class Verb:
 
-    def __init__(self, verb: spacy.tokens.Token):
+    def __init__(self, clause_id: str, verb: spacy.tokens.Token):
+        self.clause_id = clause_id
         self.verb_text = verb.text
         self.spacy_token_verb = verb
 
 
     @staticmethod
-    def scrap(spacy_verb : spacy.tokens.Token):
-        return Verb(spacy_verb)
+    def scrap(clause_id: str, spacy_verb : spacy.tokens.Token):
+        return Verb(clause_id, spacy_verb)
 
     def is_aux_verb(self) -> bool:
         return self.spacy_token_verb.pos_.lower() == "aux"
