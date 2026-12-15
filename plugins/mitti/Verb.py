@@ -5,10 +5,10 @@ from .VerbAdverb import VerbAdverb
 
 from .VerbReceiver import VerbReceiver
 
-from .VerbTemporal import VerbTemporal
+from .Temporal import Temporal
 
 from .VerbDoer import VerbDoer
-from .VerbLocation import VerbLocation
+from .Location import Location
 
 class Verb:
 
@@ -30,14 +30,14 @@ class Verb:
     def get_receiver_list(self) -> list[VerbReceiver]:
         return VerbReceiver.scrap(self.spacy_token_verb)
 
-    def get_location(self) -> VerbLocation:
-        return VerbLocation.scrap(self.spacy_token_verb)
+    def get_location(self) -> Location:
+        return Location.scrap(self.spacy_token_verb)
 
     def get_adverb_list(self) -> list[VerbAdverb]:
         return VerbAdverb.scrap(self.spacy_token_verb)
 
-    def get_temporal(self) -> VerbTemporal:
-        return VerbTemporal.scrap(self.spacy_token_verb)
+    def get_temporal(self) -> Temporal:
+        return Temporal.scrap(self.spacy_token_verb)
 
 
     def to_dict(self):
@@ -45,7 +45,7 @@ class Verb:
             "verb_text": self.verb_text,
             "doer_list": [doer.to_dict() for doer in self.get_doer_list()],
             "receiver_list": [receiver.to_dict() for receiver in self.get_receiver_list()],
-            "verb_location": self.get_location().to_dict(),
+            # "verb_location": self.get_location().to_dict(),
             "verb_adverb_list": [adverb.to_dict() for adverb in self.get_adverb_list()],
-            "verb_temporal": self.get_temporal().to_dict()
+            # "verb_temporal": self.get_temporal().to_dict()
         }

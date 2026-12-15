@@ -17,7 +17,7 @@ LIST_TIME_NOUN = ["yesterday", "today","morning" , "afternoon" , "evening", "nig
 PREPOSITION_LIST_LOCATION = ["in", "at", "on", "under", "over", "near", "inside", "outside"]
 PREPOSITION_LIST_ALL = PREPOSITION_LIST_TIME + PREPOSITION_LIST_LOCATION
 
-class VerbLocation:
+class Location:
 
     def __init__(self, location: str):
         self.location = location
@@ -28,10 +28,10 @@ class VerbLocation:
         }
 
     @staticmethod
-    def scrap(token):
+    def scrap(token) -> "Location":
 
         ## Find all preposition tokens which are part of this main_verb_preposition subtree
-        all_prep_tokens = VerbLocation._find_all_prep_tokens(token)
+        all_prep_tokens = Location._find_all_prep_tokens(token)
         
         ## Now traverse all prep tokens and check if their pobj is time or location 
         location_token_list = []
@@ -55,7 +55,7 @@ class VerbLocation:
             else:
                 location_token_list.append(prep_token)
 
-        return VerbLocation(VerbLocation._prepare_exclusive_clause(location_token_list, non_location_token_list))
+        return Location(Location._prepare_exclusive_clause(location_token_list, non_location_token_list))
 
 
     @staticmethod

@@ -5,7 +5,7 @@ from transitions import Machine
 
 from .FinderUtility import FinderUtility
 from .VerbReceiver import VerbReceiver
-from .Verb import Verb, VerbDoer, VerbLocation, VerbTemporal, VerbReceiver
+from .Verb import Verb, VerbDoer, Location, Temporal, VerbReceiver
 from .Clause import Clause
 from .Document import Document
 

@@ -9,18 +9,8 @@ from spacy import displacy
 import logging
 import json 
 import networkx as nx
-import uuid
-
-from .VerbAdverb import VerbAdverb
 from .Document import Document
-from .Sentence import Sentence
-from .Clause import Clause
-from .Verb import Verb
-from .VerbDoer import VerbDoer
-from .VerbReceiver import VerbReceiver
-from .VerbLocation import VerbLocation
-from .VerbTemporal import VerbTemporal
-from .NounAdjective import NounAdjective
+
 
 
 from tinydb import TinyDB, where

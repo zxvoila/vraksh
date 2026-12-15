@@ -22,8 +22,8 @@ from .Clause import Clause
 from .Verb import Verb
 from .VerbDoer import VerbDoer
 from .VerbReceiver import VerbReceiver
-from .VerbLocation import VerbLocation
-from .VerbTemporal import VerbTemporal
+from .Location import Location
+from .Temporal import Temporal
 from .NounAdjective import NounAdjective
 
 SCRIPT_DIR = Path(__file__).resolve().parent
