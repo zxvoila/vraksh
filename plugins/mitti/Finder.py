@@ -13,7 +13,8 @@ from .Location import Location
 from .Temporal import Temporal
 from .Traverser import TraverserByVerb, TraverserByVerbDoer
 
-states = ["start", "process_anchor_noun", "process_anchor_verb", "process_anchor_location", "process_anchor_temporal", "extract_anchor_noun_verb", "anchor_noun_verb_already_exists", "anchor_noun_verb_not_exists", "add_clause_temporal", "anchor_noun_add_verb_suggestion" ,"end"]
+## Add all states before initializing the machine
+states = []
 class Finder:
 
     def __init__(self, knowledge_document_list : list[Document], needle_document : Document):
@@ -22,6 +23,22 @@ class Finder:
         self.needle_clause : Clause = self.needle_document.get_sentence_list()[0].get_clause_list()[0]
         self.suggestion = Suggestion(self.knowledge_document_list, self.needle_clause)
 
+        states.extend([
+            "start", 
+            "process_anchor_noun", 
+            "process_anchor_verb", 
+            "process_anchor_location", 
+            "process_anchor_temporal", 
+            "extract_anchor_noun_verb", 
+            "anchor_noun_verb_already_exists", 
+            "anchor_noun_verb_not_exists", 
+            "anchor_noun_add_verb_suggestion",
+            "extract_anchor_verb_doer",
+            "anchor_verb_doer_already_exists",
+            "anchor_verb_doer_not_exists",
+            "anchor_verb_add_doer_suggestion",
+            "end"
+        ])
         self.machine = Machine(model=self.suggestion, states=states, initial="start", auto_transitions=False)
         self.machine.add_transition(trigger="ready", source="start", dest="start",  prepare=self.suggestion.prepare_anchor_points)
         self.machine.add_transition(trigger="match", source="start", dest="process_anchor_noun",  conditions= lambda: self.suggestion.get_anchor_type() == "noun")
@@ -29,7 +46,7 @@ class Finder:
         self.machine.add_transition(trigger="match", source="start", dest="process_anchor_location",  conditions= lambda: self.suggestion.get_anchor_type() == "location")
         self.machine.add_transition(trigger="match", source="start", dest="process_anchor_temporal",  conditions= lambda: self.suggestion.get_anchor_type() == "temporal")
 
-
+        # When anchor is a noun, extract the noun-verb pair and handle the transitions accordingly
         self.machine.add_transition(trigger="match", source="process_anchor_noun", dest="extract_anchor_noun_verb", prepare = self.suggestion.extract_anchor_noun_verb)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb", dest="anchor_noun_verb_already_exists", conditions = self.suggestion.anchor_noun_verb_exists)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb", dest="anchor_noun_verb_not_exists", unless = self.suggestion.anchor_noun_verb_exists)
@@ -37,6 +54,14 @@ class Finder:
         self.machine.add_transition(trigger="match", source="anchor_noun_add_verb_suggestion", dest="start", prepare = self.suggestion.prepare_next_anchor_point, conditions = self.suggestion.anchor_point_exists)
         self.machine.add_transition(trigger="match", source="anchor_noun_add_verb_suggestion", dest="end")
 
+
+        ## When anchor is a verb, extract the verb doer and handle the transitions accordingly
+        self.machine.add_transition(trigger="match", source="process_anchor_verb", dest="extract_anchor_verb_doer", prepare = self.suggestion.extract_anchor_verb_doer)
+        self.machine.add_transition(trigger="match", source="extract_anchor_verb_doer", dest="anchor_verb_doer_already_exists", conditions = self.suggestion.anchor_verb_doer_exists)
+        self.machine.add_transition(trigger="match", source="extract_anchor_verb_doer", dest="anchor_verb_doer_not_exists", unless = self.suggestion.anchor_verb_doer_exists)
+        self.machine.add_transition(trigger="match", source="anchor_verb_doer_not_exists", dest="anchor_verb_add_doer_suggestion", after = self.suggestion.add_verb_doer)
+        self.machine.add_transition(trigger="match", source="anchor_verb_add_doer_suggestion", dest="start", prepare = self.suggestion.prepare_next_anchor_point, conditions = self.suggestion.anchor_point_exists)
+        self.machine.add_transition(trigger="match", source="anchor_verb_add_doer_suggestion", dest="end")
 
         # self.machine.add_transition(trigger="match", source="anchor_doer", dest="end", conditions = [self.suggestion.has_verb])
         # self.machine.add_transition(trigger="match", source="add_verb_suggestions", dest="end", conditions = self.suggestion.are_suggestions_available)
@@ -72,20 +97,20 @@ class Suggestion:
 
         if self.needle_clause.clause_root == "verb":
             ## if clause if verb type then anchor points will be the doer of the verb
-            if self.needle_clause.get_verb_doer():
-                self.anchor_point_list.append(self.needle_clause.get_verb_doer())
+            if self.needle_clause.get_root_verb_doer():
+                self.anchor_point_list.append(self.needle_clause.get_root_verb_doer())
             ## if clause has a verb receiver, add it as an anchor point
-            if self.needle_clause.get_verb_receiver():
-                self.anchor_point_list.append(self.needle_clause.get_verb_receiver())
+            if self.needle_clause.get_root_verb_receiver():
+                self.anchor_point_list.append(self.needle_clause.get_root_verb_receiver())
             ## if clause has verb then add it to its anchor point
             if self.needle_clause.get_root_verb():
                 self.anchor_point_list.append(self.needle_clause.get_root_verb())
             ## if clause has verb location then add it to its anchor point
-            if self.needle_clause.get_verb_location():
-                self.anchor_point_list.append(self.needle_clause.get_verb_location())
+            if self.needle_clause.clause_location.text != None:
+                self.anchor_point_list.append(self.needle_clause.clause_location)
             ## if clause has verb temporal then add it to its anchor point
-            if self.needle_clause.get_verb_temporal():
-                self.anchor_point_list.append(self.needle_clause.get_verb_temporal())
+            if self.needle_clause.clause_temporal.text != None:
+                self.anchor_point_list.append(self.needle_clause.clause_temporal)
 
         elif self.needle_clause.clause_root == "noun":
             if self.needle_clause.get_root_noun():
@@ -116,17 +141,17 @@ class Suggestion:
         return False
 
     def has_verb_receiver(self):
-        if self.needle_clause.get_verb_receiver():
+        if self.needle_clause.get_root_verb_receiver():
             return True
         return False
 
     def has_verb_location(self):
-        if self.needle_clause.get_verb_location():
+        if self.needle_clause.clause_location.text != None:
             return True
         return False
 
     def has_verb_temporal(self):
-        if self.needle_clause.get_verb_temporal():
+        if self.needle_clause.clause_temporal.text != None:
             return True
         return False
 
@@ -142,6 +167,12 @@ class Suggestion:
         verb_doer_kb_verb_list = FinderUtility.find_verb_list_by_noun(self.knowledge_base, anchor_point)
         self.anchor_noun_transist_data["kb_verb_list"] = verb_doer_kb_verb_list
 
+    def extract_anchor_verb_doer(self):
+            anchor_point = self.anchor_point_list[0] if self.anchor_point_list else None
+            verb_doer_kb_verb_list = FinderUtility.find_doer_list_by_verb(self.knowledge_base, anchor_point)
+            self.anchor_noun_transist_data["kb_doer_list"] = verb_doer_kb_verb_list
+
+
     def anchor_noun_verb_exists(self):
 
         ## Get doer verb associated with this anchor noun 
@@ -154,6 +185,20 @@ class Suggestion:
                 return True
             
         return False
+
+    def anchor_verb_doer_exists(self):
+    
+            ## Get doer verb associated with this anchor noun 
+            clause_verb_doer = self.needle_clause.get_root_verb_doer()
+            if clause_verb_doer is None:
+                return False
+            
+            for verb_doer in self.anchor_noun_transist_data["kb_doer_list"]:
+                if verb_doer.noun_text == clause_verb_doer.noun_text:
+                    return True
+                
+            return False
+    
 
     def anchor_point_exists(self):
         return len(self.anchor_point_list) > 0 
@@ -170,6 +215,19 @@ class Suggestion:
                                         
                 })
 
+    def add_verb_doer(self):
+    
+            ## find all verbs for the doer of needle_clause 
+            clause_verb = self.anchor_point_list[0]
+            for kb_verb_doer in self.anchor_noun_transist_data["kb_doer_list"]:
+    
+                self.suggestion_list.append({
+                        "doer": kb_verb_doer.noun_text if kb_verb_doer else None,
+                        "verb": clause_verb.verb_text if clause_verb else None,
+                                            
+                    })
+
+                
 
     def add_verb_receiver(self):
         ## find all receivers for the verb and doer of needle_clause
