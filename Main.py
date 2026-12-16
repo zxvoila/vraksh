@@ -74,7 +74,7 @@ On many occasions, they traveled to different cities and shared their story with
 
 # story = "Amit at 10:00 AM"
 
-document = mitti.index_and_find(story, "Bob discovered")
+document = mitti.index_and_find(story, "Journalists interviewed")
 
 print("## SUGGESTIONS ARE ")
 print(document)
