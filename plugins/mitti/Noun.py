@@ -11,7 +11,7 @@ class Noun:
         self.spacy_token_noun = noun["spacy_token_noun"]
         self.noun_text = noun["spacy_token_noun"].text
         self.context_attributes = noun["context_attributes"]
-        self.cc = noun["context_attributes"].get("cc", None)
+
 
     def to_dict(self):
         dict = {}

@@ -145,3 +145,187 @@ Finished processing state end enter callbacks.
 Executed callback 'match_receiver'
 Executed callback 'match_verb'
 Executed callback 'match_sub'
+Finished processing state start exit callbacks.
+Finished processing state start_verb_doer enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state start_verb_doer enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state start_verb_doer enter callbacks.
+Finished processing state start_verb_doer exit callbacks.
+Finished processing state end enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121fe9d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121d8de80>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x1243c1d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x11fc09e80>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x120199fd0>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x11ff0de80>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x1235a5e80>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Executed callback '<bound method Suggestion.prepare_next_anchor_point of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state anchor_noun_add_verb_suggestion exit callbacks.
+Finished processing state start enter callbacks.
+Finished processing state start exit callbacks.
+Finished processing state process_anchor_noun enter callbacks.
+Executed callback '<bound method Suggestion.extract_anchor_noun_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'
+Finished processing state process_anchor_noun exit callbacks.
+Finished processing state extract_anchor_noun_verb enter callbacks.
+Finished processing state extract_anchor_noun_verb exit callbacks.
+Finished processing state anchor_noun_verb_not_exists enter callbacks.
+Finished processing state anchor_noun_verb_not_exists exit callbacks.
+Finished processing state anchor_noun_add_verb_suggestion enter callbacks.
+Executed callback '<bound method Suggestion.add_verb of <plugins.mitti.Finder.Suggestion object at 0x121aa5d30>>'

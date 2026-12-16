@@ -26,7 +26,7 @@ class WordRelationship:
         for sentence in document.get_sentence_list():
             for clause in sentence.get_clause_list():
                 print(f"for clause {clause.clause_text}")
-                verb = clause.get_verb()
+                verb = clause.get_root_verb()
 
                 if not verb:
                     continue
@@ -39,8 +39,8 @@ class WordRelationship:
         is_verb_aux = verb.is_aux_verb()
 
         noun_list = []
-        doer = clause.get_verb_doer()
-        receiver = clause.get_verb_receiver()
+        doer = clause.get_root_verb_doer()
+        receiver = clause.get_root_verb_receiver()
 
         if doer:
             noun_list.append(doer)

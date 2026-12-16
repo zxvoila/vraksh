@@ -38,24 +38,38 @@ class Clause:
         Clause._extract_clause_from_sentence(sentence, data)
         return data
 
-    def get_verb(self) -> Verb:
+    ## Return roots of the clause based on its type
 
-        if self.spacy_token_clause_root.pos_ not in ("VERB", "AUX"):
-            return None
-        
-        return Verb.scrap(self.clause_id, self.spacy_token_clause_root)
-
-    def get_verb_doer(self):
+    ## Returning root verb 
+    def get_root_verb(self) -> Verb:
 
         if self.clause_root == "verb":
+            return Verb.scrap(self.clause_id, self.spacy_token_clause_root)
+        
+        
+
+    ## Returning root noun
+    def get_root_noun(self) -> Noun:
+
+        if self.clause_root == "noun":
+            return Noun(self.clause_id, {
+                "spacy_token_noun": self.spacy_token_clause_root,
+                "context_attributes": {}
+            })
+        
+        return None
+
+    def get_root_verb_doer(self) -> Noun:
+        
+        if self.clause_root == "verb":
             spacy_token_verb = self.spacy_token_clause_root
-            return Clause.scrap_verb_doer(self.clause_id, spacy_token_verb)
+            return Clause.scrap_root_verb_doer(self.clause_id, spacy_token_verb)
         else:
             return None
 
         
     @staticmethod
-    def scrap_verb_doer(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
+    def scrap_root_verb_doer(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
         
             ## get child which has nsubj 
             doer = next((child for child in verb.children if child.dep_ == "nsubj"), None)
@@ -109,24 +123,26 @@ class Clause:
 
 
 
-    def get_verb_receiver(self):
+    def get_root_verb_receiver(self) -> Noun:
 
         if self.clause_root == "verb":
             spacy_token_verb = self.spacy_token_clause_root
-            return Clause.scrap_verb_receiver(self.clause_id, spacy_token_verb)
+            return Clause.scrap_root_verb_receiver(self.clause_id, spacy_token_verb)
         
 
 
-    @staticmethod
-    def scrap_verb_receiver(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
-        receiver = next((child for child in verb.children if child.dep_ == "dobj"), None)
-        if receiver:
-            return Noun(clause_id, {
-                "spacy_token_noun": receiver,
-                "context_attributes" : {"receiver" : "main" , "cc" : None}
-            })
-        return None
-    def scrap_verb_receiver(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
+    # @staticmethod
+    # def scrap_root_verb_receiver(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
+    #     receiver = next((child for child in verb.children if child.dep_ == "dobj"), None)
+    #     if receiver:
+    #         return Noun(clause_id, {
+    #             "spacy_token_noun": receiver,
+    #             "context_attributes" : {"receiver" : "main" , "cc" : None}
+    #         })
+    #     return None
+    
+    @staticmethod   
+    def scrap_root_verb_receiver(clause_id: str, verb : spacy.tokens.Token) -> "Noun":
         
         receiver = next((child for child in verb.children if child.dep_ in ("dobj", "obj", "dative", "iobj")), None)
         if receiver is not None:
@@ -186,7 +202,7 @@ class Clause:
             "parent_clause_id": self.parent_clause_id,
             "clause_location": self.clause_location.to_dict() if self.clause_location else None,
             "clause_temporal": self.clause_temporal.to_dict() if self.clause_temporal else None,
-            "clause_main_verb": self.get_verb().to_dict() if self.clause_root is "verb" else None,
+            "clause_main_verb": self.get_root_verb().to_dict() if self.clause_root is "verb" else None,
             "clause_verb_doer" : self.get_verb_doer().to_dict() if self.clause_root is "verb" and self.get_verb_doer() else None,
             "clause_verb_receiver" : self.get_verb_receiver().to_dict() if self.clause_root is "verb" and self.get_verb_receiver()else None,
             "clause_noun_list": [noun.to_dict() for noun in self.get_clause_noun_list()] if self.get_clause_noun_list() else None

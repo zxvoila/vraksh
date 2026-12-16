@@ -24,11 +24,11 @@ class TraverserByVerbDoer:
         needle_doer_kb_verb_list = FinderUtility.find_verb_list_by_noun(knowledge_document_list, needle_doer)
             
         ## Find verb from elements_present in the doer's verb list
-        if needle_clause.get_verb():
+        if needle_clause.get_root_verb():
                 
             ## Check if the verb from elements_present is in the doer's verb list
             for kb_verb in needle_doer_kb_verb_list:
-                if kb_verb.verb_text == needle_clause.get_verb().verb_text:
+                if kb_verb.verb_text == needle_clause.get_root_verb().verb_text:
                     needle_doer_verb_kb_receiver_list = FinderUtility.find_receiver_list_by_doer_and_verb(knowledge_document_list, needle_doer, kb_verb)
 
                     ## Create sentence with receiver 
