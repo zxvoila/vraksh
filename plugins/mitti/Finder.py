@@ -78,7 +78,8 @@ class Finder:
     def suggest(self):
         
         self.suggestion.ready()
-        while(self.suggestion.state != "end"):    
+        while(self.suggestion.state != "end"):  
+            print(self.suggestion.state)  
             self.suggestion.match()
 
         return self.suggestion.suggestion_list
@@ -176,7 +177,7 @@ class Suggestion:
     def anchor_noun_verb_exists(self):
 
         ## Get doer verb associated with this anchor noun 
-        clause_verb = self.needle_clause.get_root_verb_doer()
+        clause_verb = self.needle_clause.get_root_verb()
         if clause_verb is None:
             return False
         
