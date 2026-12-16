@@ -23,6 +23,7 @@ class Finder:
         self.suggestion = Suggestion(self.knowledge_document_list, self.needle_clause)
 
         self.machine = Machine(model=self.suggestion, states=states, initial="start", auto_transitions=False)
+        self.machine.add_transition(trigger="ready", source="start", dest="start",  prepare=self.suggestion.prepare_anchor_points)
         self.machine.add_transition(trigger="match", source="start", dest="process_anchor_noun",  conditions= lambda: self.suggestion.get_anchor_type() == "noun")
         self.machine.add_transition(trigger="match", source="start", dest="process_anchor_verb",  conditions= lambda: self.suggestion.get_anchor_type() == "verb")
         self.machine.add_transition(trigger="match", source="start", dest="process_anchor_location",  conditions= lambda: self.suggestion.get_anchor_type() == "location")
@@ -50,8 +51,9 @@ class Finder:
 
 
     def suggest(self):
-    
-        while(self.suggestion.state != "end"):
+        
+        self.suggestion.ready()
+        while(self.suggestion.state != "end"):    
             self.suggestion.match()
 
         return self.suggestion.suggestion_list
@@ -66,7 +68,7 @@ class Suggestion:
 
         self.anchor_noun_transist_data = {}
 
-    def get_anchor_points(self):
+    def prepare_anchor_points(self):
 
         if self.needle_clause.clause_root == "verb":
             ## if clause if verb type then anchor points will be the doer of the verb
@@ -94,7 +96,7 @@ class Suggestion:
     
     def get_anchor_type(self):
 
-        anchor_point = self.get_anchor_points()[0] if self.get_anchor_points() else None
+        anchor_point = self.anchor_point_list[0] if self.anchor_point_list else None
 
         if isinstance(anchor_point, Noun):
             return "noun"
@@ -136,7 +138,7 @@ class Suggestion:
             self.anchor_point_list.pop(0)
 
     def extract_anchor_noun_verb(self):
-        anchor_point = self.get_anchor_points()[0] if self.get_anchor_points() else None
+        anchor_point = self.anchor_point_list[0] if self.anchor_point_list else None
         verb_doer_kb_verb_list = FinderUtility.find_verb_list_by_noun(self.knowledge_base, anchor_point)
         self.anchor_noun_transist_data["kb_verb_list"] = verb_doer_kb_verb_list
 
