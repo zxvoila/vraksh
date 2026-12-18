@@ -41,6 +41,12 @@ class Finder:
             "extract_anchor_noun_verb_receiver_already_exists",
             "extract_anchor_noun_verb_receiver_not_exists",
             "anchor_noun_verb_add_receiver_suggestion",
+
+            ## Add all states mentioned for location handling
+            "extract_anchor_noun_verb_location",
+            "extract_anchor_noun_verb_location_already_exists",
+            "extract_anchor_noun_verb_location_not_exists",
+            "anchor_noun_verb_add_location_suggestion",
             "end"
         ])
 
@@ -58,26 +64,20 @@ class Finder:
         self.machine.add_transition(trigger="match", source="process_anchor_noun", dest="extract_anchor_noun_verb", prepare = self.suggestion.extract_anchor_noun_verb)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb", dest="anchor_noun_verb_already_exists", conditions = self.suggestion.anchor_noun_verb_exists)
 
-        ### Branching receiver when noun and verb both exists
+        ### Branching to suggest receiver and location and time when noun and verb both exists
         self.machine.add_transition(trigger="match", source="anchor_noun_verb_already_exists", dest="extract_anchor_noun_verb_receiver", prepare = self.suggestion.extract_anchor_noun_verb_receiver)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb_receiver", dest="extract_anchor_noun_verb_receiver_already_exists", conditions = self.suggestion.anchor_noun_verb_receiver_exists)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb_receiver", dest="extract_anchor_noun_verb_receiver_not_exists", unless = self.suggestion.anchor_noun_verb_receiver_exists)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb_receiver_not_exists", dest="anchor_noun_verb_add_receiver_suggestion", after = self.suggestion.add_anchor_noun_verb_receiver)
-        self.machine.add_transition(trigger="match", source="anchor_noun_verb_add_receiver_suggestion", dest="start", prepare = self.suggestion.prepare_next_anchor_point, conditions = self.suggestion.anchor_point_exists)
-        self.machine.add_transition(trigger="match", source="anchor_noun_verb_add_receiver_suggestion", dest="end")
-
-
-        ### Branching clause location when anchor noun and verb exists
-        self.machine.add_transition(trigger="match", source="anchor_noun_verb_already_exists", dest="extract_anchor_noun_verb_location", prepare = self.suggestion.extract_anchor_noun_verb_location)
+        self.machine.add_transition(trigger="match", source=["extract_anchor_noun_verb_receiver_already_exists", "anchor_noun_verb_add_receiver_suggestion"], dest="extract_anchor_noun_verb_location", prepare = self.suggestion.extract_anchor_noun_verb_location)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb_location", dest="extract_anchor_noun_verb_location_already_exists", conditions = self.suggestion.anchor_noun_verb_location_exists)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb_location", dest="extract_anchor_noun_verb_location_not_exists", unless = self.suggestion.anchor_noun_verb_location_exists)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb_location_not_exists", dest="anchor_noun_verb_add_location_suggestion", after = self.suggestion.add_anchor_noun_verb_location)
         self.machine.add_transition(trigger="match", source="anchor_noun_verb_add_location_suggestion", dest="start", prepare = self.suggestion.prepare_next_anchor_point, conditions = self.suggestion.anchor_point_exists)
-        self.machine.add_transition(trigger="match", source="anchor_noun_verb_add_location_suggestion", dest="end")
+        self.machine.add_transition(trigger="match", source="suggestion_complete", dest="end")
 
         
-
-        ## Branching when verb does not exists for noun anchor
+        ## Branching to suggest verb for anchor noun
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb", dest="anchor_noun_verb_not_exists", unless = self.suggestion.anchor_noun_verb_exists)
         self.machine.add_transition(trigger="match", source="anchor_noun_verb_not_exists", dest="anchor_noun_add_verb_suggestion", after = self.suggestion.add_anchor_noun_verb)
         self.machine.add_transition(trigger="match", source="anchor_noun_add_verb_suggestion", dest="start", prepare = self.suggestion.prepare_next_anchor_point, conditions = self.suggestion.anchor_point_exists)
@@ -374,14 +374,16 @@ class Suggestion:
     def add_anchor_noun_verb_location(self):
 
         clause_verb_doer = self.needle_clause.get_root_verb_doer()
-        clause_verb = self.needle_clause.get_root_verb()
+        clause_verb = self.needle_clause.get_root_verb()    
+        clause_location = self.needle_clause.get_root_location()
+        clause_receiver = self.needle_clause.get_root_receiver()
         for kb_location in self.model_state_data["kb_location_list"]:
 
             self.suggestion_list.append({
                     "doer": clause_verb_doer.noun_text if clause_verb_doer else None,
                     "verb": clause_verb.verb_text if clause_verb else None,
-                    "receiver": clause_verb.,
-                    "location": kb_location.location_text if kb_location else None
+                    "receiver": clause_receiver.noun_text if clause_receiver else None,
+                    "location": clause_location.location_text if clause_location else None
                 })
             
 
