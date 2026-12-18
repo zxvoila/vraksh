@@ -1,4 +1,5 @@
-import json
+from ClauseGenerator import ClauseGenerator
+# On Tuesday evening, Alice and Bob packed their backpacks with supplies and left for the journey. 
 
 from plugins.mitti.MittiPlugin import MittiPlugin
 from plugins.mitti.Document import Document
@@ -74,10 +75,13 @@ On many occasions, they traveled to different cities and shared their story with
 
 # story = "Amit at 10:00 AM"
 
-document = mitti.index_and_find(story, "They cooked")
+suggestions = mitti.index_and_find(story, "followed")
+print(suggestions)
+clause_generator = ClauseGenerator()
 
 print("## SUGGESTIONS ARE ")
-print(document)
+for suggestion in suggestions:
+    print(clause_generator.generate_sentence(suggestion))
 
 
 # document = mitti.parse(story)
