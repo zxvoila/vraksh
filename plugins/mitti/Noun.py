@@ -24,4 +24,8 @@ class Noun:
 
     def get_adjective(self) -> list["NounAdjective"]:
         return NounAdjective.scrap(self.spacy_token_noun)
+
+
+    def __bool__(self):
+        return bool(self.noun_text)
         

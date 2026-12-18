@@ -16,6 +16,10 @@ class Verb:
         self.spacy_token_verb = verb
 
 
+    def __bool__(self):
+        return bool(self.verb_text)
+        
+
     @staticmethod
     def scrap(clause_id: str, spacy_verb : spacy.tokens.Token):
         return Verb(clause_id, spacy_verb)

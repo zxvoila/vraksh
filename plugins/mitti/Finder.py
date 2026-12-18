@@ -74,7 +74,7 @@ class Finder:
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb_location", dest="extract_anchor_noun_verb_location_not_exists", unless = self.suggestion.anchor_noun_verb_location_exists)
         self.machine.add_transition(trigger="match", source="extract_anchor_noun_verb_location_not_exists", dest="anchor_noun_verb_add_location_suggestion", after = self.suggestion.add_anchor_noun_verb_location)
         self.machine.add_transition(trigger="match", source="anchor_noun_verb_add_location_suggestion", dest="start", prepare = self.suggestion.prepare_next_anchor_point, conditions = self.suggestion.anchor_point_exists)
-        self.machine.add_transition(trigger="match", source="suggestion_complete", dest="end")
+        self.machine.add_transition(trigger="match", source="anchor_noun_verb_add_location_suggestion", dest="end")
 
         
         ## Branching to suggest verb for anchor noun
@@ -159,10 +159,10 @@ class Suggestion:
             if self.needle_clause.get_root_verb():
                 self.model_state_data["anchor_point_list"].append(self.needle_clause.get_root_verb())
             ## if clause has verb location then add it to its anchor point
-            if self.needle_clause.clause_location.text != None:
+            if self.needle_clause.clause_location.location_text != None:
                 self.model_state_data["anchor_point_list"].append(self.needle_clause.clause_location)
             ## if clause has verb temporal then add it to its anchor point
-            if self.needle_clause.clause_temporal.text != None:
+            if self.needle_clause.clause_temporal.temporal_text != None:
                 self.model_state_data["anchor_point_list"].append(self.needle_clause.clause_temporal)
 
         elif self.needle_clause.clause_root == "noun":
@@ -199,12 +199,12 @@ class Suggestion:
         return False
 
     def has_verb_location(self):
-        if self.needle_clause.clause_location.text != None:
+        if self.needle_clause.clause_location.location_text != None:
             return True
         return False
 
     def has_verb_temporal(self):
-        if self.needle_clause.clause_temporal.text != None:
+        if self.needle_clause.clause_temporal.temporal_text != None:
             return True
         return False
 
@@ -229,14 +229,28 @@ class Suggestion:
         anchor_point = self.get_current_anchor_point()
         clause_verb = self.needle_clause.get_root_verb()
         kb_receiver_list = FinderUtility.find_receiver_list_by_doer_and_verb(self.knowledge_base, anchor_point, clause_verb)
+        if kb_receiver_list is None:
+            kb_receiver_list = []
         self.model_state_data["kb_verb_receiver_list"] = kb_receiver_list
 
 
     def extract_anchor_noun_verb_location(self):
-        clause_location = self.needle_clause.clause_location
-        self.model_state_data["kb_clause_location"] = clause_location
+        ## Extract location for a given clause id 
+        anchor_point = self.get_current_anchor_point()
+        clause_verb = self.needle_clause.get_root_verb()
+        clause_location = None
 
+        if not self.model_state_data["kb_verb_receiver_list"]:
+            clause_location = FinderUtility.find_location_by_doer_and_verb(self.knowledge_base, anchor_point, clause_verb)
+        else:
+            clause_location = FinderUtility.find_location_by_doer_and_verb_and_receiver(self.knowledge_base, anchor_point, clause_verb, self.model_state_data["kb_verb_receiver_list"][0])
 
+        if clause_location is None:
+            clause_location = []
+
+        self.model_state_data["kb_clause_location"] = clause_location[0] if clause_location else None
+
+    
     def extract_anchor_verb_doer_receiver(self):
         anchor_point = self.get_current_anchor_point()
         verb_doer = self.needle_clause.get_root_verb_doer()
@@ -267,8 +281,9 @@ class Suggestion:
     def anchor_noun_verb_receiver_exists(self):
 
         clause_verb_receiver = self.needle_clause.get_root_verb_receiver()
-        if clause_verb_receiver is None:
+        if clause_verb_receiver is None or self.model_state_data["kb_verb_receiver_list"] is None:
             return False
+        
         for verb_receiver in self.model_state_data["kb_verb_receiver_list"]:
             if verb_receiver.noun_text == clause_verb_receiver.noun_text:
                 return True
@@ -362,29 +377,30 @@ class Suggestion:
 
         clause_verb_doer = self.needle_clause.get_root_verb_doer()
         clause_verb = self.needle_clause.get_root_verb()
-        for kb_receiver in self.model_state_data["kb_verb_receiver_list"]:
+        if self.model_state_data["kb_verb_receiver_list"]:
+            for kb_receiver in self.model_state_data["kb_verb_receiver_list"]:
 
-            self.suggestion_list.append({
-                    "doer": clause_verb_doer.noun_text if clause_verb_doer else None,
-                    "verb": clause_verb.verb_text if clause_verb else None,
-                    "receiver": kb_receiver.noun_text if kb_receiver else None
-                })
+                self.suggestion_list.append({
+                        "doer": clause_verb_doer.noun_text if clause_verb_doer else None,
+                        "verb": clause_verb.verb_text if clause_verb else None,
+                        "receiver": kb_receiver.noun_text if kb_receiver else None
+                    })
 
 
     def add_anchor_noun_verb_location(self):
 
         clause_verb_doer = self.needle_clause.get_root_verb_doer()
         clause_verb = self.needle_clause.get_root_verb()    
-        clause_location = self.needle_clause.get_root_location()
-        clause_receiver = self.needle_clause.get_root_receiver()
-        for kb_location in self.model_state_data["kb_location_list"]:
+        clause_location = self.needle_clause.clause_location
+        clause_receiver = self.needle_clause.get_root_verb_receiver()
+        self.suggestion_list.append({
+            "doer": clause_verb_doer.noun_text if clause_verb_doer else None,
+            "verb": clause_verb.verb_text if clause_verb else None,
+            "receiver": clause_receiver.noun_text if clause_receiver else None,
+            "location": self.model_state_data["kb_clause_location"].location_text if self.model_state_data["kb_clause_location"] else None
+        })
 
-            self.suggestion_list.append({
-                    "doer": clause_verb_doer.noun_text if clause_verb_doer else None,
-                    "verb": clause_verb.verb_text if clause_verb else None,
-                    "receiver": clause_receiver.noun_text if clause_receiver else None,
-                    "location": clause_location.location_text if clause_location else None
-                })
+            
             
 
     def add_anchor_verb_doer_receiver(self):
@@ -412,8 +428,9 @@ class Suggestion:
                 self.suggestion_list.append({
                         "doer": verb_doer.noun_text if verb_doer else None,
                         "verb": verb.verb_text if verb else None,
-                        "location": kb_location.location_text if kb_location else None
+                        "location": kb_location.text if kb_location else None
                     })
+
 
     def add_verb_temporal(self):
         ## find all temporals for the verb and doer of needle_clause

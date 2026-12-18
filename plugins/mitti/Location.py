@@ -20,11 +20,14 @@ PREPOSITION_LIST_ALL = PREPOSITION_LIST_TIME + PREPOSITION_LIST_LOCATION
 class Location:
 
     def __init__(self, location: str):
-        self.text = location
+        self.location_text = location
 
+    def __bool__(self):
+        return bool(self.location_text)
+    
     def to_dict(self):
         return {
-            "text": self.text
+            "text": self.location_text
         }
 
     @staticmethod

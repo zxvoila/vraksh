@@ -6,6 +6,9 @@ class NounAdjective:
         self.adjective_text = adjective["spacy_token_adjective"].text
         self.type = adjective["type"]
 
+    def __bool__(self):
+        return bool(self.adjective_text)
+    
     def to_dict(self):
         return {
             "adjective_text": self.adjective_text,
